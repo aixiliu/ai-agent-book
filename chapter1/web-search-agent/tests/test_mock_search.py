@@ -1,0 +1,45 @@
+"""Offline tests for the mock search provider."""
+
+import mock_search
+
+
+def test_tool_schema_declares_web_search_with_required_query():
+    fn = mock_search.MOCK_SEARCH_TOOL["function"]
+    assert fn["name"] == "web_search"
+    assert fn["parameters"]["required"] == ["query"]
+
+
+def test_offline_query_one_hits_definition_entry():
+    out = mock_search.search_impl(
+        {"query": "Moonshot AI Context Caching 是什么"}, timeout=1
+    )
+    assert out.startswith("（mock 结果）")
+    assert "上下文缓存" in out
+
+
+def test_offline_query_two_hits_scenario_entry():
+    out = mock_search.search_impl(
+        {"query": "Context Caching 适用场景 计费"}, timeout=1
+    )
+    assert "多轮对话" in out and "计费" in out
+
+
+def test_variant_query_with_different_suffix_still_hits():
+    out = mock_search.search_impl(
+        {"query": "Moonshot AI Context Caching 技术"}, timeout=1
+    )
+    assert "上下文缓存" in out
+
+
+def test_query_matching_is_case_insensitive():
+    out = mock_search.search_impl({"query": "What is CONTEXT CACHING?"}, timeout=1)
+    assert "上下文缓存" in out
+
+
+def test_unknown_query_returns_guidance_text():
+    out = mock_search.search_impl({"query": "今天的天气"}, timeout=1)
+    assert "未找到" in out
+
+
+def test_blank_query_returns_error_dict():
+    assert "error" in mock_search.search_impl({"query": "  "}, timeout=1)
