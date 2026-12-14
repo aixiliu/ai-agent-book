@@ -65,8 +65,9 @@ def parse_tool_call_text(content: str) -> dict | None:
     """从模型文本输出里解析工具调用（服务端未开原生 tool calling 的兜底）。
 
     兼容两种形态：``<tool_call>{json}</tool_call>`` 标签包裹，或裸 JSON 对象；
-    arguments 为 JSON 字符串时自动展开。非工具调用的 JSON（无 name 字段）
-    返回 None，让循环按普通答案处理。
+    arguments 为 JSON 字符串时自动展开。只认 ``web_search``（mock 声明的唯一
+    工具），且不落入其他 JSON 对象的内层——答案里引用的工具调用格式示例、
+    嵌套在其他对象里的同形结构都按普通答案处理，返回 None。
     """
     if not isinstance(content, str) or "{" not in content:
         return None
@@ -76,11 +77,15 @@ def parse_tool_call_text(content: str) -> dict | None:
         idx = candidate.find("{")
         while idx != -1:
             try:
-                obj, _ = _JSON_DECODER.raw_decode(candidate, idx)
+                obj, end = _JSON_DECODER.raw_decode(candidate, idx)
             except ValueError:
                 idx = candidate.find("{", idx + 1)
                 continue
-            if isinstance(obj, dict) and isinstance(obj.get("name"), str) and "arguments" in obj:
+            if (
+                isinstance(obj, dict)
+                and obj.get("name") == "web_search"
+                and "arguments" in obj
+            ):
                 arguments = obj["arguments"]
                 if isinstance(arguments, str):
                     try:
@@ -90,5 +95,6 @@ def parse_tool_call_text(content: str) -> dict | None:
                 if not isinstance(arguments, dict):
                     arguments = {}
                 return {"name": obj["name"], "arguments": arguments}
-            idx = candidate.find("{", idx + 1)
+            # 未命中：跳过整个已解析对象，避免扫进它的内层嵌套 JSON
+            idx = candidate.find("{", end)
     return None

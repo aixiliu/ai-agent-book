@@ -1,10 +1,8 @@
 """Offline tests for the mock search provider."""
 
 import json
-from unittest.mock import Mock
 
 import httpx
-import pytest
 from openai import OpenAI
 
 import main as cli
@@ -78,6 +76,30 @@ def test_parse_tool_call_text_arguments_as_json_string():
         '<tool_call>{"name": "web_search", "arguments": "{\\"query\\": \\"x\\"}"}</tool_call>'
     )
     assert parsed == {"name": "web_search", "arguments": {"query": "x"}}
+
+
+def test_parse_ignores_nested_tool_call_json_inside_other_objects():
+    parsed = mock_search.parse_tool_call_text(
+        '{"result": {"name": "web_search", "arguments": {"query": "x"}}}'
+    )
+    assert parsed is None
+
+
+def test_parse_rejects_non_web_search_tool_names():
+    parsed = mock_search.parse_tool_call_text(
+        '{"name": "code_run", "arguments": {"code": "1+1"}}'
+    )
+    assert parsed is None
+
+
+def test_mock_provider_logs_local_backend_not_kimi(caplog):
+    import logging
+
+    with caplog.at_level(logging.INFO, logger="agent"):
+        WebSearchAgent(api_key="k", base_url="http://localhost:9/v1",
+                       search_provider="mock")
+    assert "本地 mock" in caplog.text
+    assert "Kimi Formula" not in caplog.text
 
 
 def test_agent_mock_fallback_parses_text_tool_call(monkeypatch, tmp_path):

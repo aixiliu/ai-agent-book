@@ -144,6 +144,8 @@ class WebSearchAgent:
             logger.info("搜索后端：Tapline（Brave 搜索结果）。调用搜索工具时，模型生成的搜索词将发给 Tapline。")
         elif search_provider == "searchapi":
             logger.info("搜索后端：SearchApi（Google）。调用搜索工具时，模型生成的搜索词将发给 SearchApi。")
+        elif search_provider == "mock":
+            logger.info("搜索后端：本地 mock 预置结果（无网络）。")
         elif self.using_openrouter:
             logger.info(
                 "模型后端：OpenRouter（%s）。Formula 在此不可用，联网搜索已关闭。", model
