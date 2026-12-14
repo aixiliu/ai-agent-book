@@ -13,6 +13,7 @@ import requests
 import time
 
 from parallel_search import PARALLEL_SEARCH_TOOL, search_impl
+import mock_search
 import searchapi_search
 import specstream_search
 import tapline_search
@@ -116,7 +117,7 @@ class WebSearchAgent:
             verbose: 是否实时打印 ReAct 轨迹（思考/行动/观察）
             search_provider: 搜索后端（kimi、parallel、specstream、tapline、searchapi，或 None 表示根据模型后端选择）
         """
-        if search_provider not in (None, "kimi", "parallel", "specstream", "tapline", "searchapi"):
+        if search_provider not in (None, "kimi", "parallel", "specstream", "tapline", "searchapi", "mock"):
             raise ValueError(f"未知搜索后端: {search_provider}")
         if search_provider == "specstream" and not specstream_search.api_key():
             raise ValueError(f"SpecStream 搜索需要设置 {specstream_search.API_KEY_ENV}")
@@ -188,6 +189,8 @@ class WebSearchAgent:
             return [tapline_search.TAPLINE_SEARCH_TOOL]
         if self.search_provider == "searchapi":
             return [searchapi_search.SEARCHAPI_SEARCH_TOOL]
+        if self.search_provider == "mock":
+            return [mock_search.MOCK_SEARCH_TOOL]
         if getattr(self, "using_openrouter", False):
             return []
         if self._formula_tools is not None:
@@ -320,7 +323,7 @@ class WebSearchAgent:
         """
         获取系统提示
         """
-        if self.search_provider in ("parallel", "specstream", "tapline", "searchapi"):
+        if self.search_provider in ("parallel", "specstream", "tapline", "searchapi", "mock"):
             return (
                 "你是一个搜索助手。需要查证时，调用 web_search 搜索，使用简短、具体的关键词。"
                 "阅读返回的摘录，再决定是否继续搜索。回答时附上支撑结论的来源链接。"
@@ -449,7 +452,7 @@ class WebSearchAgent:
                             for tc in choice.message.tool_calls
                         ],
                     }
-                    if self.search_provider in ("parallel", "specstream", "tapline", "searchapi"):
+                    if self.search_provider in ("parallel", "specstream", "tapline", "searchapi", "mock"):
                         # 工具结果会继续同一轮推理，保留模型返回的推理内容。
                         assistant_message["content"] = choice.message.content
                         reasoning_fields = (
@@ -499,6 +502,10 @@ class WebSearchAgent:
                             )
                         elif tool_call_name == "web_search" and self.search_provider == "searchapi":
                             tool_result = searchapi_search.search_impl(
+                                tool_call_arguments, timeout=self._request_timeout
+                            )
+                        elif tool_call_name == "web_search" and self.search_provider == "mock":
+                            tool_result = mock_search.search_impl(
                                 tool_call_arguments, timeout=self._request_timeout
                             )
                         elif tool_call_name == "web_search":

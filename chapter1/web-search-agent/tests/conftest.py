@@ -15,6 +15,15 @@ PROVIDER_ENV_VARS = (
     "SPECSTREAM_API_KEY",
     "TAPLINE_API_KEY",
     "SEARCHAPI_API_KEY",
+    # 开发者机器上的公司代理（如 all_proxy=socks://…）会让 httpx 在构造
+    # OpenAI 客户端时直接抛 ValueError（无法解析 socks scheme），与被测
+    # 行为无关，一并从测试环境摘除。
+    "all_proxy",
+    "ALL_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
 )
 
 

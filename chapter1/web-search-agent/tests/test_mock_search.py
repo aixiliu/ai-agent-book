@@ -1,6 +1,7 @@
 """Offline tests for the mock search provider."""
 
 import mock_search
+from agent import WebSearchAgent
 
 
 def test_tool_schema_declares_web_search_with_required_query():
@@ -43,3 +44,22 @@ def test_unknown_query_returns_guidance_text():
 
 def test_blank_query_returns_error_dict():
     assert "error" in mock_search.search_impl({"query": "  "}, timeout=1)
+
+
+def test_agent_accepts_mock_provider_without_search_key():
+    agent = WebSearchAgent(api_key="model-key", base_url="http://localhost:9/v1",
+                           search_provider="mock")
+    assert agent.search_provider == "mock"
+
+
+def test_mock_provider_gets_local_tool_declaration():
+    agent = WebSearchAgent(api_key="model-key", base_url="http://localhost:9/v1",
+                           search_provider="mock")
+    tools = agent._get_tools()
+    assert [t["function"]["name"] for t in tools] == ["web_search"]
+
+
+def test_mock_provider_uses_generic_system_prompt():
+    agent = WebSearchAgent(api_key="model-key", base_url="http://localhost:9/v1",
+                           search_provider="mock")
+    assert "web_search" in agent._get_system_prompt()
