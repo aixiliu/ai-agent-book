@@ -106,7 +106,8 @@ class WebSearchAgent:
     
     def __init__(self, api_key: str = None, base_url: str = "https://api.moonshot.cn/v1",
                  model: str = "kimi-k3", verbose: bool = False, *,
-                 search_provider: Optional[str] = "kimi"):
+                 search_provider: Optional[str] = "kimi",
+                 max_tokens: Optional[int] = None):
         """
         初始化 Agent
 
@@ -170,8 +171,10 @@ class WebSearchAgent:
         self._formula_tools: Optional[List[Dict[str, Any]]] = None
         self._request_timeout = Config.SEARCH_TIMEOUT
         self.temperature = 0.6
-        # 推理模型（Kimi K3）需要充足的输出预算，避免最终答案被截断
-        self.max_tokens = 32768
+        # 推理模型（Kimi K3）需要充足的输出预算，避免最终答案被截断；
+        # 8192 上下文的本地小实例（如实验 1-1 的 vLLM）需显式调小，否则
+        # max_tokens + messages 超出 max_model_len 会直接 400。
+        self.max_tokens = max_tokens if max_tokens is not None else 32768
 
     def _emit(self, step: Dict[str, Any]):
         """记录一条 ReAct 轨迹步骤，并在 verbose 模式下实时打印。"""

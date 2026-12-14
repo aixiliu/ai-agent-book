@@ -150,17 +150,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("query", nargs="*",
                         help="要提问的问题；省略则进入交互模式")
-    parser.add_argument("--provider", choices=["kimi", "parallel", "specstream", "tapline", "searchapi", "offline-demo"],
+    parser.add_argument("--provider", choices=["kimi", "parallel", "specstream", "tapline", "searchapi", "mock", "offline-demo"],
                         help="搜索后端：省略时直连 Kimi 用 Formula，OpenRouter 用 Parallel MCP。"
                              "kimi=使用 Formula（OpenRouter 上只调用模型）；"
                              "parallel=使用 Parallel MCP；specstream=使用 SpecStream Search API"
                              "（需要 SPECSTREAM_API_KEY）；tapline=使用 Tapline 的 Brave 搜索"
                              "（需要 TAPLINE_API_KEY）；searchapi=使用 SearchApi 的 Google 搜索"
-                             "（需要 SEARCHAPI_API_KEY）；offline-demo=离线回放示例轨迹。")
+                             "（需要 SEARCHAPI_API_KEY）；mock=本地预置搜索结果（无需搜索 Key，"
+                             "配合 --base-url 指向本地 OpenAI 兼容端点）；offline-demo=离线回放示例轨迹。")
     parser.add_argument("--model", default=Config.DEFAULT_MODEL,
                         help=f"使用的模型名称（默认 {Config.DEFAULT_MODEL}）")
     parser.add_argument("--max-steps", type=int, default=Config.MAX_SEARCH_ITERATIONS,
                         help=f"最大 ReAct 迭代次数（默认 {Config.MAX_SEARCH_ITERATIONS}）")
+    parser.add_argument("--max-tokens", type=int, default=None,
+                        help="输出预算；8192 上下文的本地实例建议 2048")
     parser.add_argument("--base-url", default=Config.KIMI_BASE_URL,
                         help=f"API 基础 URL（默认 {Config.KIMI_BASE_URL}）")
     parser.add_argument("--api-key", default=None,
@@ -211,6 +214,7 @@ def main(argv: Optional[list] = None):
             model=args.model,
             verbose=not args.quiet,
             search_provider=args.provider,
+            max_tokens=args.max_tokens,
         )
         logger.info("Agent 初始化成功")
     except Exception as e:

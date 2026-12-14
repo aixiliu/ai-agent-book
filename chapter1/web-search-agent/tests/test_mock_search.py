@@ -1,5 +1,13 @@
 """Offline tests for the mock search provider."""
 
+import json
+from unittest.mock import Mock
+
+import httpx
+import pytest
+from openai import OpenAI
+
+import main as cli
 import mock_search
 from agent import WebSearchAgent
 
@@ -63,3 +71,79 @@ def test_mock_provider_uses_generic_system_prompt():
     agent = WebSearchAgent(api_key="model-key", base_url="http://localhost:9/v1",
                            search_provider="mock")
     assert "web_search" in agent._get_system_prompt()
+
+
+def test_default_max_tokens_unchanged():
+    agent = WebSearchAgent(api_key="k", base_url="http://localhost:9/v1",
+                           search_provider="mock")
+    assert agent.max_tokens == 32768
+
+
+def test_max_tokens_override():
+    agent = WebSearchAgent(api_key="k", base_url="http://localhost:9/v1",
+                           search_provider="mock", max_tokens=2048)
+    assert agent.max_tokens == 2048
+
+
+def test_cli_mock_provider_runs_react_loop_offline(monkeypatch, tmp_path):
+    model_requests = []
+
+    def complete(request):
+        payload = json.loads(request.content)
+        model_requests.append(payload)
+        if len(model_requests) == 1:
+            assert [t["function"]["name"] for t in payload["tools"]] == ["web_search"]
+            assert payload["max_tokens"] == 2048
+            message = {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "search",
+                        "type": "function",
+                        "function": {
+                            "name": "web_search",
+                            "arguments": json.dumps({"query": "Context Caching 是什么"}),
+                        },
+                    }
+                ],
+            }
+            finish_reason = "tool_calls"
+        else:
+            evidence = payload["messages"][-1]
+            assert evidence["role"] == "tool"
+            assert "（mock 结果）" in evidence["content"]
+            message = {"role": "assistant", "content": "Context Caching 是上下文缓存机制。"}
+            finish_reason = "stop"
+        return httpx.Response(
+            200,
+            json={
+                "id": "mock-chat",
+                "model": payload["model"],
+                "choices": [
+                    {"index": 0, "finish_reason": finish_reason, "message": message}
+                ],
+            },
+        )
+
+    output = tmp_path / "trace.json"
+    with httpx.Client(transport=httpx.MockTransport(complete)) as http_client:
+        monkeypatch.setattr(
+            "agent.OpenAI", lambda **kwargs: OpenAI(http_client=http_client, **kwargs)
+        )
+        cli.main(
+            [
+                "Moonshot AI 的 Context Caching 是什么技术？",
+                "--provider", "mock",
+                "--api-key", "test-key",
+                "--max-tokens", "2048",
+                "--max-steps", "3",
+                "--quiet",
+                "--output", str(output),
+            ]
+        )
+
+    assert len(model_requests) == 2
+    saved = json.loads(output.read_text(encoding="utf-8"))
+    assert saved["search_provider"] == "mock"
+    assert saved["answer"] == "Context Caching 是上下文缓存机制。"
