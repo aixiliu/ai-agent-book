@@ -4,6 +4,7 @@ Kimi Web Search Agent
 """
 
 import json
+from types import SimpleNamespace
 from typing import List, Dict, Any, Optional
 from openai import APITimeoutError, OpenAI, RateLimitError
 from openai.types.chat.chat_completion import Choice
@@ -435,9 +436,32 @@ class WebSearchAgent:
                 if reasoning:
                     self._emit({"iteration": iteration, "type": "thought", "content": reasoning})
 
+                # mock 文本工具调用兜底：部分自建 vLLM 部署未开原生 tool calling
+                # （--enable-auto-tool-choice），模型会把 {"name", "arguments"} 直接
+                # 写进 content。这里客户端解析后统一走下方原生 tool_calls 路径；
+                # 仅 mock provider 启用，不影响 Kimi 等原生解析的后端。
+                parsed_text_tool_call = None
+                if finish_reason != "tool_calls" and self.search_provider == "mock" and choice.message.content:
+                    parsed_text_tool_call = mock_search.parse_tool_call_text(choice.message.content)
+                    if parsed_text_tool_call:
+                        finish_reason = "tool_calls"
+
                 if finish_reason == "tool_calls":
                     # 处理工具调用
-                    logger.info(f"模型请求调用 {len(choice.message.tool_calls)} 个工具")
+                    tool_calls = getattr(choice.message, "tool_calls", None) or []
+                    if not tool_calls and parsed_text_tool_call:
+                        tool_calls = [SimpleNamespace(
+                            id=f"mock-text-{iteration}",
+                            type="function",
+                            function=SimpleNamespace(
+                                name=parsed_text_tool_call["name"],
+                                arguments=json.dumps(
+                                    parsed_text_tool_call.get("arguments") or {},
+                                    ensure_ascii=False,
+                                ),
+                            ),
+                        )]
+                    logger.info(f"模型请求调用 {len(tool_calls)} 个工具")
 
                     # 只回传模型服务接受的字段。
                     assistant_message = {
@@ -452,7 +476,7 @@ class WebSearchAgent:
                                     "arguments": tc.function.arguments,
                                 },
                             }
-                            for tc in choice.message.tool_calls
+                            for tc in tool_calls
                         ],
                     }
                     if self.search_provider in ("parallel", "specstream", "tapline", "searchapi", "mock"):
@@ -471,7 +495,7 @@ class WebSearchAgent:
                     self.conversation_history.append(assistant_message)
 
                     # 执行每个工具调用
-                    for tool_call in choice.message.tool_calls:
+                    for tool_call in tool_calls:
                         tool_call_name = tool_call.function.name
                         try:
                             tool_call_arguments = json.loads(

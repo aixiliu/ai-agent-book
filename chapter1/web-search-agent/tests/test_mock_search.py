@@ -54,6 +54,86 @@ def test_blank_query_returns_error_dict():
     assert "error" in mock_search.search_impl({"query": "  "}, timeout=1)
 
 
+def test_parse_tool_call_text_bare_json():
+    parsed = mock_search.parse_tool_call_text(
+        '{"name": "web_search", "arguments": {"query": "Context Caching 是什么"}}'
+    )
+    assert parsed == {"name": "web_search", "arguments": {"query": "Context Caching 是什么"}}
+
+
+def test_parse_tool_call_text_tagged_with_junk_around():
+    parsed = mock_search.parse_tool_call_text(
+        'ronics\n<tool_call>{"name": "web_search", "arguments": {"query": "x"}}</tool_call>'
+    )
+    assert parsed == {"name": "web_search", "arguments": {"query": "x"}}
+
+
+def test_parse_tool_call_text_ignores_plain_json_answers():
+    assert mock_search.parse_tool_call_text('{"answer": "上下文缓存机制"}') is None
+    assert mock_search.parse_tool_call_text("Context Caching 是上下文缓存机制。") is None
+
+
+def test_parse_tool_call_text_arguments_as_json_string():
+    parsed = mock_search.parse_tool_call_text(
+        '<tool_call>{"name": "web_search", "arguments": "{\\"query\\": \\"x\\"}"}</tool_call>'
+    )
+    assert parsed == {"name": "web_search", "arguments": {"query": "x"}}
+
+
+def test_agent_mock_fallback_parses_text_tool_call(monkeypatch, tmp_path):
+    """finish_reason=stop 且 content 是工具调用文本时，循环仍执行工具并继续。"""
+    model_requests = []
+
+    def complete(request):
+        payload = json.loads(request.content)
+        model_requests.append(payload)
+        if len(model_requests) == 1:
+            # 服务端未开原生 tool calling：工具调用以文本返回，finish=stop
+            message = {
+                "role": "assistant",
+                "content": '{"name": "web_search", "arguments": {"query": "Context Caching 是什么"}}',
+            }
+            finish_reason = "stop"
+        else:
+            evidence = payload["messages"][-1]
+            assert evidence["role"] == "tool"
+            assert "（mock 结果）" in evidence["content"]
+            message = {"role": "assistant", "content": "综合预置结果的最终答案。"}
+            finish_reason = "stop"
+        return httpx.Response(
+            200,
+            json={
+                "id": "mock-chat",
+                "model": payload["model"],
+                "choices": [
+                    {"index": 0, "finish_reason": finish_reason, "message": message}
+                ],
+            },
+        )
+
+    output = tmp_path / "trace.json"
+    with httpx.Client(transport=httpx.MockTransport(complete)) as http_client:
+        monkeypatch.setattr(
+            "agent.OpenAI", lambda **kwargs: OpenAI(http_client=http_client, **kwargs)
+        )
+        cli.main(
+            [
+                "Moonshot AI 的 Context Caching 是什么技术？",
+                "--provider", "mock",
+                "--api-key", "test-key",
+                "--max-tokens", "2048",
+                "--max-steps", "3",
+                "--quiet",
+                "--output", str(output),
+            ]
+        )
+
+    assert len(model_requests) == 2
+    saved = json.loads(output.read_text(encoding="utf-8"))
+    types = [s["type"] for s in saved["trace"]]
+    assert types == ["action", "observation", "answer"]
+
+
 def test_agent_accepts_mock_provider_without_search_key():
     agent = WebSearchAgent(api_key="model-key", base_url="http://localhost:9/v1",
                            search_provider="mock")

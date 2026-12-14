@@ -5,6 +5,8 @@
 适合配合 --provider mock 与本地 OpenAI 兼容端点（如 vLLM）做第一章教学演示。
 """
 
+import json
+import re
 from typing import Any
 
 MOCK_SEARCH_TOOL = {
@@ -53,3 +55,40 @@ def search_impl(arguments: dict[str, Any], *, timeout: float) -> str | dict[str,
         f"（mock 结果）未找到与「{query.strip()}」相关的结果。"
         "请换一组更具体的关键词，或基于已有信息作答并说明信息不足。"
     )
+
+
+_JSON_DECODER = json.JSONDecoder()
+_TOOL_CALL_SPAN = re.compile(r"<tool_call>(.*?)</tool_call>", re.DOTALL)
+
+
+def parse_tool_call_text(content: str) -> dict | None:
+    """从模型文本输出里解析工具调用（服务端未开原生 tool calling 的兜底）。
+
+    兼容两种形态：``<tool_call>{json}</tool_call>`` 标签包裹，或裸 JSON 对象；
+    arguments 为 JSON 字符串时自动展开。非工具调用的 JSON（无 name 字段）
+    返回 None，让循环按普通答案处理。
+    """
+    if not isinstance(content, str) or "{" not in content:
+        return None
+    spans = _TOOL_CALL_SPAN.findall(content)
+    candidates = spans or [content]
+    for candidate in candidates:
+        idx = candidate.find("{")
+        while idx != -1:
+            try:
+                obj, _ = _JSON_DECODER.raw_decode(candidate, idx)
+            except ValueError:
+                idx = candidate.find("{", idx + 1)
+                continue
+            if isinstance(obj, dict) and isinstance(obj.get("name"), str) and "arguments" in obj:
+                arguments = obj["arguments"]
+                if isinstance(arguments, str):
+                    try:
+                        arguments = json.loads(arguments)
+                    except ValueError:
+                        arguments = {}
+                if not isinstance(arguments, dict):
+                    arguments = {}
+                return {"name": obj["name"], "arguments": arguments}
+            idx = candidate.find("{", idx + 1)
+    return None
