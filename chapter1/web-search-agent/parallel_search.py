@@ -7,7 +7,7 @@ from typing import Any
 
 MCP_URL = "https://mcp.parallel.ai/mcp"
 logger = logging.getLogger(__name__)
-PARALLEL_SEARCH_TOOL = {
+TOOL = {
     "type": "function",
     "function": {
         "name": "web_search",
@@ -19,6 +19,8 @@ PARALLEL_SEARCH_TOOL = {
         },
     },
 }
+# 统一契约别名：注册表按 TOOL 取 schema，旧名保留给既有引用（如测试）。
+PARALLEL_SEARCH_TOOL = TOOL
 
 
 def search_impl(arguments: dict[str, Any], *, timeout: float) -> dict[str, Any]:

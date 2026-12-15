@@ -145,7 +145,7 @@ def test_specstream_cli_passes_search_evidence_to_the_model(
     search = Mock(return_value=results)
     monkeypatch.setattr("agent.specstream_search.search_impl", search)
     parallel = Mock()
-    monkeypatch.setattr("agent.search_impl", parallel)
+    monkeypatch.setattr("agent.parallel_search.search_impl", parallel)
     formula_declaration = Mock()
     monkeypatch.setattr("agent.requests.get", formula_declaration)
 

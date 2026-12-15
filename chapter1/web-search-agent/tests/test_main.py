@@ -50,7 +50,7 @@ def test_cli_selects_search_from_resolved_backend(
     chat.return_value = SimpleNamespace(choices=[make_choice(content="Direct answer")])
     monkeypatch.setattr("agent.OpenAI", model)
     search = Mock()
-    monkeypatch.setattr("agent.search_impl", search)
+    monkeypatch.setattr("agent.parallel_search.search_impl", search)
     formula_tool = {"type": "function", "function": {"name": "web_search"}}
     formula = Mock()
     formula.return_value.json.return_value = {"tools": [formula_tool]}

@@ -13,8 +13,8 @@ import os
 import requests
 import time
 
-from parallel_search import PARALLEL_SEARCH_TOOL, search_impl
 import mock_search
+import parallel_search
 import searchapi_search
 import specstream_search
 import tapline_search
@@ -22,6 +22,36 @@ import tapline_search
 # 设置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+
+# 搜索后端注册表：provider 名 → 模块（注册表模式，一条轴一张表）。
+# 模块契约：TOOL（工具 JSON schema）+ search_impl(arguments, *, timeout)；
+# 可选 api_key()/API_KEY_ENV（init 凭据校验），parallel/mock 匿名故无此成员。
+# 新增本地后端 = 写一个模块 + 在此加一行，agent 其余代码零改动。
+# kimi（Formula，服务端执行）不走本表，见 _get_tools 与工具执行分派中的特例分支。
+_SEARCH_PROVIDERS = {
+    "parallel": parallel_search,
+    "specstream": specstream_search,
+    "tapline": tapline_search,
+    "searchapi": searchapi_search,
+    "mock": mock_search,
+}
+
+
+def _ensure_provider_contract(providers: Dict[str, Any]) -> None:
+    """启动期契约校验：漏写 TOOL / search_impl 的模块在加载时即报错。
+
+    模块契约靠命名约定（鸭子类型）维持，Python 不做接口强制——没有这道校验，
+    缺成员要等到对话中途真正访问属性时才抛 AttributeError。做成函数而非
+    内联循环，是为了让它本身可测。
+    """
+    for name, mod in providers.items():
+        missing = [m for m in ("TOOL", "search_impl") if not hasattr(mod, m)]
+        if missing:
+            raise RuntimeError(f"provider {name!r} 缺少契约成员: {', '.join(missing)}")
+
+
+_ensure_provider_contract(_SEARCH_PROVIDERS)
 
 
 def _reasoning_safe_temperature(model, requested=1.0):
@@ -119,14 +149,13 @@ class WebSearchAgent:
             verbose: 是否实时打印 ReAct 轨迹（思考/行动/观察）
             search_provider: 搜索后端（kimi、parallel、specstream、tapline、searchapi，或 None 表示根据模型后端选择）
         """
-        if search_provider not in (None, "kimi", "parallel", "specstream", "tapline", "searchapi", "mock"):
+        if search_provider not in (None, "kimi") and search_provider not in _SEARCH_PROVIDERS:
             raise ValueError(f"未知搜索后端: {search_provider}")
-        if search_provider == "specstream" and not specstream_search.api_key():
-            raise ValueError(f"SpecStream 搜索需要设置 {specstream_search.API_KEY_ENV}")
-        if search_provider == "tapline" and not tapline_search.api_key():
-            raise ValueError(f"Tapline 搜索需要设置 {tapline_search.API_KEY_ENV}")
-        if search_provider == "searchapi" and not searchapi_search.api_key():
-            raise ValueError(f"SearchApi 搜索需要设置 {searchapi_search.API_KEY_ENV}")
+        # 凭据校验同样查表：模块声明了 api_key() 就必须通过（parallel/mock 匿名，无此成员）。
+        provider_module = _SEARCH_PROVIDERS.get(search_provider)
+        api_check = getattr(provider_module, "api_key", None)
+        if provider_module is not None and api_check and not api_check():
+            raise ValueError(f"{search_provider} 搜索需要设置 {provider_module.API_KEY_ENV}")
         # 优先使用传入的 api_key，否则从环境变量获取
         # Moonshot 为主，OpenRouter 为通用兜底（当 MOONSHOT_API_KEY 缺失时启用）
         from config import resolve_llm_backend, Config
@@ -187,16 +216,8 @@ class WebSearchAgent:
         
     def _get_tools(self) -> List[Dict[str, Any]]:
         """返回搜索后端提供的工具定义。"""
-        if self.search_provider == "parallel":
-            return [PARALLEL_SEARCH_TOOL]
-        if self.search_provider == "specstream":
-            return [specstream_search.SPECSTREAM_SEARCH_TOOL]
-        if self.search_provider == "tapline":
-            return [tapline_search.TAPLINE_SEARCH_TOOL]
-        if self.search_provider == "searchapi":
-            return [searchapi_search.SEARCHAPI_SEARCH_TOOL]
-        if self.search_provider == "mock":
-            return [mock_search.MOCK_SEARCH_TOOL]
+        if self.search_provider in _SEARCH_PROVIDERS:
+            return [_SEARCH_PROVIDERS[self.search_provider].TOOL]
         if getattr(self, "using_openrouter", False):
             return []
         if self._formula_tools is not None:
@@ -329,7 +350,7 @@ class WebSearchAgent:
         """
         获取系统提示
         """
-        if self.search_provider in ("parallel", "specstream", "tapline", "searchapi", "mock"):
+        if self.search_provider in _SEARCH_PROVIDERS:
             return (
                 "你是一个搜索助手。需要查证时，调用 web_search 搜索，使用简短、具体的关键词。"
                 "阅读返回的摘录，再决定是否继续搜索。回答时附上支撑结论的来源链接。"
@@ -481,7 +502,7 @@ class WebSearchAgent:
                             for tc in tool_calls
                         ],
                     }
-                    if self.search_provider in ("parallel", "specstream", "tapline", "searchapi", "mock"):
+                    if self.search_provider in _SEARCH_PROVIDERS:
                         # 工具结果会继续同一轮推理，保留模型返回的推理内容。
                         assistant_message["content"] = choice.message.content
                         reasoning_fields = (
@@ -495,7 +516,7 @@ class WebSearchAgent:
                                 assistant_message[field] = value
                                 break
                     self.conversation_history.append(assistant_message)
-
+                    
                     # 执行每个工具调用
                     for tool_call in tool_calls:
                         tool_call_name = tool_call.function.name
@@ -511,42 +532,24 @@ class WebSearchAgent:
                                 "工具参数不是合法 JSON，已按空对象继续: %r",
                                 tool_call.function.arguments,
                             )
-
-                        logger.info(f"执行工具: {tool_call_name}, 参数: {tool_call_arguments}")
+                        logger.info(f"执行工具:tool_call id: {tool_call.id}, {tool_call_name}, 参数: {tool_call_arguments}")
                         # 行动：记录一次工具调用
                         self._emit({"iteration": iteration, "type": "action",
                                     "tool": tool_call_name, "args": tool_call_arguments})
 
-                        if tool_call_name == "web_search" and self.search_provider == "parallel":
-                            tool_result = search_impl(
-                                tool_call_arguments, timeout=self._request_timeout
-                            )
-                        elif tool_call_name == "web_search" and self.search_provider == "specstream":
-                            tool_result = specstream_search.search_impl(
-                                tool_call_arguments, timeout=self._request_timeout
-                            )
-                        elif tool_call_name == "web_search" and self.search_provider == "tapline":
-                            tool_result = tapline_search.search_impl(
-                                tool_call_arguments, timeout=self._request_timeout
-                            )
-                        elif tool_call_name == "web_search" and self.search_provider == "searchapi":
-                            tool_result = searchapi_search.search_impl(
-                                tool_call_arguments, timeout=self._request_timeout
-                            )
-                        elif tool_call_name == "web_search" and self.search_provider == "mock":
-                            tool_result = mock_search.search_impl(
-                                tool_call_arguments, timeout=self._request_timeout
-                            )
-                        elif tool_call_name == "web_search":
-                            # Formula requires the original serialized
-                            # arguments, even though the parsed copy above is
-                            # retained for a readable ReAct trace.
+                        if tool_call_name != "web_search":
+                            tool_result = f"Error: unable to find tool by name '{tool_call_name}'"
+                        elif self.search_provider not in _SEARCH_PROVIDERS:
+                            # kimi Formula：服务端执行，要求原始序列化参数
+                            # （parsed 副本仅用于 ReAct 轨迹可读）。
                             tool_result = self._execute_formula(
                                 tool_call_name,
                                 tool_call.function.arguments or "{}",
                             )
                         else:
-                            tool_result = f"Error: unable to find tool by name '{tool_call_name}'"
+                            tool_result = _SEARCH_PROVIDERS[self.search_provider].search_impl(
+                                tool_call_arguments, timeout=self._request_timeout
+                            )
 
                         tool_content = (
                             tool_result

@@ -9,7 +9,7 @@ SEARCH_URL = "https://api.tapline.sh/v1/brave-search/search"
 API_KEY_ENV = "TAPLINE_API_KEY"
 USER_AGENT = "ai-agent-book-web-search"
 NUM_RESULTS = 5
-TAPLINE_SEARCH_TOOL = {
+TOOL = {
     "type": "function",
     "function": {
         "name": "web_search",
@@ -23,6 +23,8 @@ TAPLINE_SEARCH_TOOL = {
         },
     },
 }
+# 统一契约别名：注册表按 TOOL 取 schema，旧名保留给既有引用（如测试）。
+TAPLINE_SEARCH_TOOL = TOOL
 
 
 def api_key() -> str:

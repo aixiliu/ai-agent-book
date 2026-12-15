@@ -8,7 +8,7 @@ import requests
 SEARCH_URL = "https://api.specstream.ai/v1/web-search"
 API_KEY_ENV = "SPECSTREAM_API_KEY"
 NUM_RESULTS = 5
-SPECSTREAM_SEARCH_TOOL = {
+TOOL = {
     "type": "function",
     "function": {
         "name": "web_search",
@@ -22,6 +22,8 @@ SPECSTREAM_SEARCH_TOOL = {
         },
     },
 }
+# 统一契约别名：注册表按 TOOL 取 schema，旧名保留给既有引用（如测试）。
+SPECSTREAM_SEARCH_TOOL = TOOL
 
 
 def api_key() -> str:

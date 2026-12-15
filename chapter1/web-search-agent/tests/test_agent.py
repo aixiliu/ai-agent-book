@@ -3,10 +3,12 @@
 from unittest.mock import Mock
 
 import httpx
+import pytest
 from openai import APITimeoutError, RateLimitError
 
 from agent import (
     WebSearchAgent,
+    _ensure_provider_contract,
     _error_hint,
     _reasoning_safe_temperature,
     format_trace_step,
@@ -339,3 +341,15 @@ def test_error_hint_without_a_known_timeout_still_reads():
 
 def test_error_hint_is_empty_for_unrelated_failures():
     assert _error_hint(RuntimeError("provider unavailable"), 180) == ""
+
+
+def test_provider_contract_validation_rejects_incomplete_module():
+    """契约成员靠命名约定维持，校验器必须把缺成员的后端挡在加载期。"""
+    from types import SimpleNamespace
+
+    broken = SimpleNamespace(TOOL={"type": "function"})  # 缺 search_impl
+    with pytest.raises(RuntimeError, match="search_impl"):
+        _ensure_provider_contract({"broken": broken})
+
+    # 全成员齐备的模块必须放行（真实注册表已在 agent 导入时通过同一函数）。
+    _ensure_provider_contract({"ok": SimpleNamespace(TOOL={}, search_impl=lambda *a, **k: {})})

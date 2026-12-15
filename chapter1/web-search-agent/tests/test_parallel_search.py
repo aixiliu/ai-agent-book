@@ -33,7 +33,7 @@ def test_parallel_cli_passes_search_evidence_to_the_model(
         "results": [{"title": "Python 3.13.0", "url": url, "excerpts": [excerpt]}]
     }
     search = Mock(return_value=results)
-    monkeypatch.setattr("agent.search_impl", search)
+    monkeypatch.setattr("agent.parallel_search.search_impl", search)
     formula_declaration = Mock()
     formula_execution = Mock()
     monkeypatch.setattr("agent.requests.get", formula_declaration)

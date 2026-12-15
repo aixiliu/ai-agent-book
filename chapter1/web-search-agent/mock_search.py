@@ -9,7 +9,7 @@ import json
 import re
 from typing import Any
 
-MOCK_SEARCH_TOOL = {
+TOOL = {
     "type": "function",
     "function": {
         "name": "web_search",
@@ -23,6 +23,8 @@ MOCK_SEARCH_TOOL = {
         },
     },
 }
+# 统一契约别名：注册表按 TOOL 取 schema，旧名保留给既有引用（如测试）。
+MOCK_SEARCH_TOOL = TOOL
 
 # （关键词元组, 预置结果文本）。具体条目在前：两条常见查询都含 context caching，
 # 顺序颠倒会让「适用场景 计费」的错误命中定义条目。

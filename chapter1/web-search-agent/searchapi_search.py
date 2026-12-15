@@ -11,7 +11,7 @@ NUM_RESULTS = 5
 USER_AGENT = "ai-agent-book-web-search"
 # Google 没有结果时，SearchApi 返回 HTTP 200，只带这条 error，没有 organic_results。
 NO_RESULTS_ERROR = "Google didn't return any results."
-SEARCHAPI_SEARCH_TOOL = {
+TOOL = {
     "type": "function",
     "function": {
         "name": "web_search",
@@ -25,6 +25,8 @@ SEARCHAPI_SEARCH_TOOL = {
         },
     },
 }
+# 统一契约别名：注册表按 TOOL 取 schema，旧名保留给既有引用（如测试）。
+SEARCHAPI_SEARCH_TOOL = TOOL
 
 
 def api_key() -> str:
