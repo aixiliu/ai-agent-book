@@ -3,11 +3,13 @@
 import json
 
 import httpx
+import pytest
 from openai import OpenAI
 
 import main as cli
 import mock_search
 from agent import WebSearchAgent
+from config import Config
 
 
 def test_tool_schema_declares_web_search_with_required_query():
@@ -185,6 +187,26 @@ def test_max_tokens_override():
     agent = WebSearchAgent(api_key="k", base_url="http://localhost:9/v1",
                            search_provider="mock", max_tokens=2048)
     assert agent.max_tokens == 2048
+
+
+def test_cli_mock_without_key_hints_local_endpoint_setup(monkeypatch, capsys):
+    monkeypatch.setattr(Config, "MOONSHOT_API_KEY", "")
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--provider", "mock"])
+    assert exc.value.code == 1
+    out = capsys.readouterr().out
+    # 提示必须给出可直接复制的完整命令形态（摘代理 + 全套参数）
+    for fragment in (
+        "source ../context/.env",
+        "env -u",
+        "--provider mock",
+        "--base-url",
+        "--model",
+        "--api-key",
+        "--max-tokens",
+    ):
+        assert fragment in out, f"提示缺少片段: {fragment}"
+    assert "MOONSHOT_API_KEY" not in out
 
 
 def test_cli_mock_provider_runs_react_loop_offline(monkeypatch, tmp_path):

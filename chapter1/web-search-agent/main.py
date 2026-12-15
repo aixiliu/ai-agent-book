@@ -202,8 +202,19 @@ def main(argv: Optional[list] = None):
     # 在线模式：需要 API Key
     api_key = Config.get_api_key(args.api_key)
     if not api_key and not os.getenv("OPENROUTER_API_KEY"):
-        Config.validate()
-        print("提示：也可设置 OPENROUTER_API_KEY 作为通用兜底。")
+        if args.provider == "mock":
+            # mock 只免搜索侧的 Key；模型侧仍需凭据（本地 vLLM 不校验，
+            # 但凭据变量须留痕）。直接给出可复制的完整命令形态。
+            print("错误: mock provider 仍需模型侧凭据。完整可用命令（复制即用）:\n")
+            print("  set -a && source ../context/.env && set +a")
+            print("  env -u all_proxy -u ALL_PROXY -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \\")
+            print('    python main.py "Moonshot AI 的 Context Caching 是什么技术？" \\')
+            print("    --provider mock --base-url http://localhost:8000/v1 \\")
+            print('    --model your-local-model --api-key "$LOCAL_LLM_API_KEY" \\')
+            print("    --max-tokens 2048 --max-steps 5 --output trace.json")
+        else:
+            Config.validate()
+            print("提示：也可设置 OPENROUTER_API_KEY 作为通用兜底。")
         sys.exit(1)
 
     # 创建 Agent
