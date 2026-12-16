@@ -6,6 +6,7 @@ Designed to demonstrate the importance of context through ablation studies.
 
 import json
 import logging
+import os
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 from enum import Enum
@@ -761,7 +762,7 @@ Important: When you have gathered all necessary information and computed the fin
                     "model": self.model,
                     "messages": api_messages,
                     "temperature": _reasoning_safe_temperature(self.model, 0.3),
-                    "max_tokens": 8192
+                    "max_tokens": int(os.getenv("MODEL_MAX_TOKENS", "2048"))
                 }
 
                 if self.context_mode != ContextMode.NO_TOOL_CALLS:
@@ -778,7 +779,7 @@ Important: When you have gathered all necessary information and computed the fin
                     "tools": self._get_tools_description() if self.context_mode != ContextMode.NO_TOOL_CALLS else None,
                     "tool_choice": "auto" if self.context_mode != ContextMode.NO_TOOL_CALLS else None,
                     "temperature": _reasoning_safe_temperature(self.model, 0.3),
-                    "max_tokens": 8192,
+                    "max_tokens": int(os.getenv("MODEL_MAX_TOKENS", "2048")),
                     "timeout": 180,  # 180 second timeout for main execution
                 }
                 if self.provider == "deepseek" and not getattr(self, "using_openrouter", False):

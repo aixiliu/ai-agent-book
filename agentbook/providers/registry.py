@@ -239,6 +239,18 @@ PROVIDERS: dict[str, Provider] = {
         base_url_var="OLLAMA_BASE_URL",
         requires_key=False,
     ),
+    "local": Provider(
+        name="local",
+        # Any self-hosted OpenAI-compatible endpoint (vLLM / AIM / Ollama /
+        # LM Studio). Point LOCAL_LLM_BASE_URL at the service root (…/v1);
+        # the OpenAI client appends /chat/completions. Set LOCAL_LLM_API_KEY
+        # even when the endpoint ignores it -- resolve_key() in the chapter
+        # runners demands a credential variable for provenance.
+        base_url="http://localhost:11434/v1",
+        default_model="local-model",
+        key_vars=("LOCAL_LLM_API_KEY",),
+        base_url_var="LOCAL_LLM_BASE_URL",
+    ),
 }
 
 # Provider names used interchangeably in the chapters, mapped to canonical ones.
