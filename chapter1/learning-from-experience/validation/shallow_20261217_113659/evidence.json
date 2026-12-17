@@ -1,0 +1,57 @@
+{
+  "kind": "shallow-run",
+  "note": "浅跑记录，不构成官方 8-1/8-2 证据；LLM 臂走本地 vLLM 端点",
+  "created_at": "2026-12-17T11:36:59.481201+00:00",
+  "seed": 42,
+  "rl": {
+    "q_table_size": 142,
+    "train_victory_rate": null,
+    "eval_victory_rate": 1.0,
+    "eval_avg_steps": 12.0,
+    "first_training_episode_steps": 50,
+    "learning_curve": [
+      {
+        "episode": 2000,
+        "victory_rate": 0.0015,
+        "q_table_size": 123,
+        "epsilon": 0.3677874521460121
+      },
+      {
+        "episode": 4000,
+        "victory_rate": 0.001,
+        "q_table_size": 127,
+        "epsilon": 0.13526760995605422
+      },
+      {
+        "episode": 6000,
+        "victory_rate": 0.28,
+        "q_table_size": 137,
+        "epsilon": 0.1
+      },
+      {
+        "episode": 8000,
+        "victory_rate": 0.983,
+        "q_table_size": 138,
+        "epsilon": 0.1
+      },
+      {
+        "episode": 10000,
+        "victory_rate": 0.9895,
+        "q_table_size": 142,
+        "epsilon": 0.1
+      }
+    ]
+  },
+  "llm": {
+    "model": "qwen3-4b-local",
+    "provider": "local-vllm",
+    "base_url": "<local-endpoint>",
+    "total_reward": 240.0,
+    "steps": 36,
+    "won": true,
+    "duration_s": 298.8,
+    "api_calls": 36,
+    "api_errors": 0,
+    "experiences_stored": 36
+  }
+}
