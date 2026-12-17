@@ -14,6 +14,9 @@ fi
 # 默认跑实验主脚本；可用 RUN_SCRIPT=check_tool_support.py ./run_local.sh 换脚本
 SCRIPT="${RUN_SCRIPT:-run_experiment_1_1.py}"
 
+# 剥离代理 + 剥离 LOCAL_LLM_* 残留导出（shell 里 source 过旧 .env 的残留会
+# 因 load_dotenv 默认不覆盖已有环境变量而压住 .env 新值——2026-12-16 实证教训）
 exec env -u all_proxy -u ALL_PROXY -u http_proxy -u https_proxy \
     -u HTTP_PROXY -u HTTPS_PROXY -u NO_PROXY -u no_proxy \
+    -u LOCAL_LLM_BASE_URL -u LOCAL_LLM_API_KEY -u MODEL_NAME -u MODEL_MAX_TOKENS \
     uv run python "$SCRIPT" "$@"

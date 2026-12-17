@@ -1,0 +1,198 @@
+{
+  "question": "Moonshot AI 的 Context Caching 是什么技术？",
+  "trace": [
+    {
+      "iteration": 1,
+      "type": "action",
+      "tool": "web_search",
+      "args": {
+        "query": "Moonshot AI Context Caching 技术"
+      }
+    },
+    {
+      "iteration": 1,
+      "type": "observation",
+      "tool": "web_search",
+      "content": "（mock 结果）Context Caching 是一种上下文缓存机制：把重复使用的前缀（如长系统提示、文档）缓存在服务端，后续请求命中缓存即可复用，从而降低重复计算与费用。"
+    },
+    {
+      "iteration": 2,
+      "type": "answer",
+      "content": "Moonshot AI 的 Context Caching 是一种上下文缓存机制，它将重复使用的前缀（如长系统提示、文档）缓存到服务端。当后续请求遇到相同的内容时，可以直接从缓存中获取，从而避免了重复计算和费用。这有助于提高处理类似请求的效率和成本控制。有关详细信息，请参阅 Moonshot AI 的官方文档或相关技术资料。"
+    }
+  ],
+  "answer": "Moonshot AI 的 Context Caching 是一种上下文缓存机制，它将重复使用的前缀（如长系统提示、文档）缓存到服务端。当后续请求遇到相同的内容时，可以直接从缓存中获取，从而避免了重复计算和费用。这有助于提高处理类似请求的效率和成本控制。有关详细信息，请参阅 Moonshot AI 的官方文档或相关技术资料。",
+  "api_turns": [
+    {
+      "kind": "chat_completion",
+      "request": {
+        "model": "ntele-signal-7b-local",
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是一个搜索助手。需要查证时，调用 web_search 搜索，使用简短、具体的关键词。阅读返回的摘录，再决定是否继续搜索。回答时附上支撑结论的来源链接。"
+          },
+          {
+            "role": "user",
+            "content": "Moonshot AI 的 Context Caching 是什么技术？"
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "web_search",
+              "description": "返回本地预置的搜索摘录（离线演示用）。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "简短的搜索关键词"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-f5431c765d19483682050e54094cc3be",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "ronics\n{\"name\": \"web_search\", \"arguments\": {\"query\": \"Moonshot AI Context Caching 技术\"}}\n</tool_call>",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1797251796,
+        "model": "ntele-signal-7b-local",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 222,
+          "total_tokens": 250,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "elapsed_seconds": 0.864979
+    },
+    {
+      "kind": "chat_completion",
+      "request": {
+        "model": "ntele-signal-7b-local",
+        "messages": [
+          {
+            "role": "system",
+            "content": "你是一个搜索助手。需要查证时，调用 web_search 搜索，使用简短、具体的关键词。阅读返回的摘录，再决定是否继续搜索。回答时附上支撑结论的来源链接。"
+          },
+          {
+            "role": "user",
+            "content": "Moonshot AI 的 Context Caching 是什么技术？"
+          },
+          {
+            "role": "assistant",
+            "content": "ronics\n{\"name\": \"web_search\", \"arguments\": {\"query\": \"Moonshot AI Context Caching 技术\"}}\n</tool_call>",
+            "tool_calls": [
+              {
+                "id": "mock-text-1",
+                "type": "function",
+                "function": {
+                  "name": "web_search",
+                  "arguments": "{\"query\": \"Moonshot AI Context Caching 技术\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "mock-text-1",
+            "content": "（mock 结果）Context Caching 是一种上下文缓存机制：把重复使用的前缀（如长系统提示、文档）缓存在服务端，后续请求命中缓存即可复用，从而降低重复计算与费用。"
+          }
+        ],
+        "temperature": 0.6,
+        "max_tokens": 2048,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "web_search",
+              "description": "返回本地预置的搜索摘录（离线演示用）。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "简短的搜索关键词"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-a8503d2956b34da7bb239d32b45bea8f",
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "content": "Moonshot AI 的 Context Caching 是一种上下文缓存机制，它将重复使用的前缀（如长系统提示、文档）缓存到服务端。当后续请求遇到相同的内容时，可以直接从缓存中获取，从而避免了重复计算和费用。这有助于提高处理类似请求的效率和成本控制。有关详细信息，请参阅 Moonshot AI 的官方文档或相关技术资料。",
+              "refusal": null,
+              "role": "assistant",
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "stop_reason": null
+          }
+        ],
+        "created": 1797251797,
+        "model": "ntele-signal-7b-local",
+        "object": "chat.completion",
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 88,
+          "prompt_tokens": 345,
+          "total_tokens": 433,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null
+      },
+      "elapsed_seconds": 1.972439
+    }
+  ],
+  "provider": "moonshot",
+  "search_provider": "mock",
+  "model": "ntele-signal-7b-local",
+  "base_url": "http://<local-endpoint>/v1"
+}
