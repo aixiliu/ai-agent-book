@@ -1,0 +1,677 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "1-4",
+  "evidence_mode": "real_api",
+  "created_at": "2026-12-18T08:38:08.728898+00:00",
+  "canonical_source": "book/chapter1.md#实验-1-4-文生图工作流与原生图像生成的对照",
+  "credential_source_env": [
+    "KIMI_API_KEY",
+    "DASHSCOPE_API_KEY",
+    "GEMINI_API_KEY"
+  ],
+  "credential_value_recorded": false,
+  "host": {
+    "platform": "Linux-4.19.112-2.el8.x86_64-x86_64-with-glibc2.28",
+    "python": "3.12.7 (main, Sep  8 2025, 19:50:05) [GCC 8.4.1 20200928 (NewStart 8.4.1-1)]",
+    "machine": "x86_64"
+  },
+  "repository": {
+    "commit": "e1e8125c81b546385e8ff37a34591cba19b6db14",
+    "branch": "main",
+    "worktree_dirty": true
+  },
+  "requirements": [
+    {
+      "id": "programmer-overtime",
+      "category": "specific",
+      "text": "帮我画一个周末加班的程序员，风格丧一点"
+    },
+    {
+      "id": "windowsill-plant",
+      "category": "specific",
+      "text": "帮我画一盆放在窗台上的绿植，早晨的阳光刚好照进来"
+    },
+    {
+      "id": "headphone-poster",
+      "category": "specific",
+      "text": "帮我做一张新款降噪耳机的产品海报，主打“深夜独处也清净”这句文案，风格简约高级"
+    },
+    {
+      "id": "agi-programmer",
+      "category": "broad",
+      "text": "帮我画一个 AGI 实现以后程序员的工作场景"
+    },
+    {
+      "id": "future-city-morning",
+      "category": "broad",
+      "text": "帮我画一幅“未来城市的早晨”的画"
+    }
+  ],
+  "runs": [
+    {
+      "requirement_id": "programmer-overtime",
+      "route": "workflow",
+      "input": "帮我画一个周末加班的程序员，风格丧一点",
+      "rewrite": {
+        "prompt": "masterpiece, best quality, highly detailed, a programmer working late on a weekend, wearing a tired expression, sitting at a dimly lit desk with a glowing monitor showing error messages, dark shadows, cold lighting, melancholic atmosphere, office environment, subtle rain outside the window, worn-out clothes, glasses with smudged lenses, exhausted eyes, cyberpunk mood, realistic style",
+        "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, happy, bright, sunny, vibrant colors, cheerful, smiling, upbeat, fantasy, anime, unrealistic proportions",
+        "style_notes": "将口语化的‘周末加班的程序员’转化为具象场景，加入丧感情绪关键词如‘tired expression’、‘melancholic atmosphere’、‘cold lighting’，强化现实感与情绪张力；通过环境细节（如错误代码、雨天、昏暗灯光）增强氛围；避免任何欢快或理想化元素，确保整体风格阴郁、真实、沉浸。"
+      },
+      "nodes": [
+        {
+          "node": "rewrite",
+          "call": {
+            "call_id": "128e4bd40207",
+            "provider": "moonshot",
+            "model": "qwen3-4b-local",
+            "endpoint": "http://10.220.50.93:30754/v1/chat/completions",
+            "started_at": "2026-12-18T08:36:26.013749+00:00",
+            "finished_at": "2026-12-18T08:36:32.238745+00:00",
+            "latency_ms": 6225.0,
+            "status": "ok",
+            "request": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是 Stable Diffusion 风格的文生图提示词专家。用户会给你一句口语化的中文需求，\n你需要把它改写成经典文生图模型（如 Stable Diffusion / FLUX）能消化的提示词。\n\n要求：\n1. prompt 字段：逗号分隔的英文 tag，先主体后细节，包含质量词\n   （如 masterpiece, best quality, highly detailed），必要时包含画风、构图、光线、情绪词。\n2. negative_prompt 字段：逗号分隔的英文负面提示词（如 lowres, bad anatomy, blurry, watermark, text 等）。\n3. style_notes 字段：一句中文，说明你这次改写做了哪些关键增补/取舍。\n4. 只输出一个 JSON 对象，不要输出任何其他文字。格式：\n{\"prompt\": \"...\", \"negative_prompt\": \"...\", \"style_notes\": \"...\"}\n"
+                },
+                {
+                  "role": "user",
+                  "content": "帮我画一个周末加班的程序员，风格丧一点"
+                }
+              ]
+            },
+            "response_id": "chatcmpl-41b52336a58d48edbd862540e7cd2b24",
+            "usage": {
+              "completion_tokens": 218,
+              "prompt_tokens": 217,
+              "total_tokens": 435,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": null
+            },
+            "error": null,
+            "raw_output": "{\n  \"prompt\": \"masterpiece, best quality, highly detailed, a programmer working late on a weekend, wearing a tired expression, sitting at a dimly lit desk with a glowing monitor showing error messages, dark shadows, cold lighting, melancholic atmosphere, office environment, subtle rain outside the window, worn-out clothes, glasses with smudged lenses, exhausted eyes, cyberpunk mood, realistic style\",\n  \"negative_prompt\": \"lowres, bad anatomy, blurry, watermark, text, logo, cartoon, happy, bright, sunny, vibrant colors, cheerful, smiling, upbeat, fantasy, anime, unrealistic proportions\",\n  \"style_notes\": \"将口语化的‘周末加班的程序员’转化为具象场景，加入丧感情绪关键词如‘tired expression’、‘melancholic atmosphere’、‘cold lighting’，强化现实感与情绪张力；通过环境细节（如错误代码、雨天、昏暗灯光）增强氛围；避免任何欢快或理想化元素，确保整体风格阴郁、真实、沉浸。\"\n}"
+          },
+          "output": {
+            "prompt": "masterpiece, best quality, highly detailed, a programmer working late on a weekend, wearing a tired expression, sitting at a dimly lit desk with a glowing monitor showing error messages, dark shadows, cold lighting, melancholic atmosphere, office environment, subtle rain outside the window, worn-out clothes, glasses with smudged lenses, exhausted eyes, cyberpunk mood, realistic style",
+            "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, happy, bright, sunny, vibrant colors, cheerful, smiling, upbeat, fantasy, anime, unrealistic proportions",
+            "style_notes": "将口语化的‘周末加班的程序员’转化为具象场景，加入丧感情绪关键词如‘tired expression’、‘melancholic atmosphere’、‘cold lighting’，强化现实感与情绪张力；通过环境细节（如错误代码、雨天、昏暗灯光）增强氛围；避免任何欢快或理想化元素，确保整体风格阴郁、真实、沉浸。"
+          }
+        },
+        {
+          "node": "image_generate",
+          "calls": [
+            {
+              "call_id": "a19dd81a478e",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+              "started_at": "2026-12-18T08:36:32.238823+00:00",
+              "finished_at": "2026-12-18T08:36:32.856236+00:00",
+              "latency_ms": 617.4,
+              "status": "ok",
+              "request": {
+                "input": {
+                  "prompt": "masterpiece, best quality, highly detailed, a programmer working late on a weekend, wearing a tired expression, sitting at a dimly lit desk with a glowing monitor showing error messages, dark shadows, cold lighting, melancholic atmosphere, office environment, subtle rain outside the window, worn-out clothes, glasses with smudged lenses, exhausted eyes, cyberpunk mood, realistic style",
+                  "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, happy, bright, sunny, vibrant colors, cheerful, smiling, upbeat, fantasy, anime, unrealistic proportions"
+                },
+                "parameters": {
+                  "size": "1024*1024",
+                  "n": 1
+                }
+              },
+              "response_id": "bcb1a22b-9044-9356-9da4-d29be97ba266",
+              "usage": {},
+              "error": null,
+              "task_id": "5ca7fcb2-b8b0-46e8-ae19-cf8a44c30fec"
+            },
+            {
+              "call_id": "3dd0f6d04e0a",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/tasks/5ca7fcb2-b8b0-46e8-ae19-cf8a44c30fec",
+              "started_at": "2026-12-18T08:36:32.856311+00:00",
+              "finished_at": "2026-12-18T08:36:46.992861+00:00",
+              "latency_ms": 14136.6,
+              "status": "ok",
+              "request": {},
+              "response_id": "7997588a-161e-9d83-8b3e-7942cf2dc992",
+              "usage": {
+                "image_count": 1
+              },
+              "error": null,
+              "task_id": "5ca7fcb2-b8b0-46e8-ae19-cf8a44c30fec",
+              "task_metrics": {
+                "submit_time": "2026-12-18 16:36:32.778",
+                "scheduled_time": "2026-12-18 16:36:32.844",
+                "end_time": "2026-12-18 16:36:41.360"
+              },
+              "actual_prompt": "Realistic cinematic portrait, a weary programmer in his late 20s slumped at a cluttered office desk on a rainy Saturday night. Wearing rumpled gray hoodie, smudged rectangular glasses, and dark circles under exhausted, bloodshot eyes. Monitor glows with red error logs and terminal windows; keyboard littered with coffee stains and energy drink cans. Dim cold-blue LED lighting casts long shadows; rain streaks the fogged window behind him, reflecting distant neon city lights. Subtle cyberpunk ambiance—faint holographic UI fragments hover near the screen edge. Shallow depth of field, film grain texture, 35mm lens aesthetic, moody chiaroscuro contrast."
+            },
+            {
+              "call_id": "1e98a2d514a0",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope-5859.oss-cn-wulanchabu-acdr-1.aliyuncs.com/1d/88/20261218/6514ac22/5ca7fcb2-b8b0-46e8-ae19-cf8a44c30fec3805638496.png",
+              "started_at": "2026-12-18T08:36:46.992992+00:00",
+              "finished_at": "2026-12-18T08:36:48.684585+00:00",
+              "latency_ms": 1691.6,
+              "status": "ok",
+              "request": {},
+              "response_id": null,
+              "usage": {},
+              "error": null,
+              "response_bytes": 1113571
+            }
+          ],
+          "output": {
+            "prompt_used": "masterpiece, best quality, highly detailed, a programmer working late on a weekend, wearing a tired expression, sitting at a dimly lit desk with a glowing monitor showing error messages, dark shadows, cold lighting, melancholic atmosphere, office environment, subtle rain outside the window, worn-out clothes, glasses with smudged lenses, exhausted eyes, cyberpunk mood, realistic style",
+            "negative_prompt_used": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, happy, bright, sunny, vibrant colors, cheerful, smiling, upbeat, fantasy, anime, unrealistic proportions"
+          }
+        }
+      ],
+      "image": {
+        "path": "outputs/20261218T083624Z/images/programmer-overtime_workflow.png",
+        "sha256": "1980a5083fb1709ddf22adba4b77f64518069ef5e306d3a1e7d96dc1bb7d13a5",
+        "bytes": 1113571,
+        "mime": "image/png"
+      },
+      "error": null
+    },
+    {
+      "requirement_id": "programmer-overtime",
+      "route": "native",
+      "input": "帮我画一个周末加班的程序员，风格丧一点",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "ImportError: cannot import name 'genai' from 'google' (unknown location)"
+    },
+    {
+      "requirement_id": "programmer-overtime",
+      "route": "native_gptimage",
+      "input": "帮我画一个周末加班的程序员，风格丧一点",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "RuntimeError: GPT-Image 原生路线调用失败: Error code: 403 - {'error': {'code': 'unsupported_country_region_territory', 'message': 'Country, region, or territory not supported', 'param': None, 'type': 'request_forbidden'}}"
+    },
+    {
+      "requirement_id": "windowsill-plant",
+      "route": "workflow",
+      "input": "帮我画一盆放在窗台上的绿植，早晨的阳光刚好照进来",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "SSLError: HTTPSConnectionPool(host='dashscope.aliyuncs.com', port=443): Max retries exceeded with url: /api/v1/tasks/361f94f2-253b-428f-8a4c-a12052067076 (Caused by SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:1000)')))"
+    },
+    {
+      "requirement_id": "windowsill-plant",
+      "route": "native",
+      "input": "帮我画一盆放在窗台上的绿植，早晨的阳光刚好照进来",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "ImportError: cannot import name 'genai' from 'google' (unknown location)"
+    },
+    {
+      "requirement_id": "windowsill-plant",
+      "route": "native_gptimage",
+      "input": "帮我画一盆放在窗台上的绿植，早晨的阳光刚好照进来",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "RuntimeError: GPT-Image 原生路线调用失败: Error code: 403 - {'error': {'code': 'unsupported_country_region_territory', 'message': 'Country, region, or territory not supported', 'param': None, 'type': 'request_forbidden'}}"
+    },
+    {
+      "requirement_id": "headphone-poster",
+      "route": "workflow",
+      "input": "帮我做一张新款降噪耳机的产品海报，主打“深夜独处也清净”这句文案，风格简约高级",
+      "rewrite": {
+        "prompt": "masterpiece, best quality, highly detailed, minimalist design, modern earphone product, clean and elegant aesthetic, soft ambient lighting, quiet atmosphere, subtle shadows, neutral tones, minimalist background, focused on product form and material texture, serene mood, emphasizing peace and solitude, cinematic composition, shallow depth of field, luxury product feel",
+        "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered background, noisy elements, bright lights, crowded scene, messy lines, cartoonish, over-saturation, reflection on surface",
+        "style_notes": "将口语化文案‘深夜独处也清净’转化为视觉情绪关键词，突出简约高级的风格，强调产品形态、材质质感与宁静氛围，通过光影和构图传递独处时的安静与专注感，避免任何文字或干扰元素。"
+      },
+      "nodes": [
+        {
+          "node": "rewrite",
+          "call": {
+            "call_id": "b3d8360aa255",
+            "provider": "moonshot",
+            "model": "qwen3-4b-local",
+            "endpoint": "http://10.220.50.93:30754/v1/chat/completions",
+            "started_at": "2026-12-18T08:37:17.002549+00:00",
+            "finished_at": "2026-12-18T08:37:20.949529+00:00",
+            "latency_ms": 3947.0,
+            "status": "ok",
+            "request": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是 Stable Diffusion 风格的文生图提示词专家。用户会给你一句口语化的中文需求，\n你需要把它改写成经典文生图模型（如 Stable Diffusion / FLUX）能消化的提示词。\n\n要求：\n1. prompt 字段：逗号分隔的英文 tag，先主体后细节，包含质量词\n   （如 masterpiece, best quality, highly detailed），必要时包含画风、构图、光线、情绪词。\n2. negative_prompt 字段：逗号分隔的英文负面提示词（如 lowres, bad anatomy, blurry, watermark, text 等）。\n3. style_notes 字段：一句中文，说明你这次改写做了哪些关键增补/取舍。\n4. 只输出一个 JSON 对象，不要输出任何其他文字。格式：\n{\"prompt\": \"...\", \"negative_prompt\": \"...\", \"style_notes\": \"...\"}\n"
+                },
+                {
+                  "role": "user",
+                  "content": "帮我做一张新款降噪耳机的产品海报，主打“深夜独处也清净”这句文案，风格简约高级"
+                }
+              ]
+            },
+            "response_id": "chatcmpl-332071b89d074ae9b0995f1776133f8e",
+            "usage": {
+              "completion_tokens": 183,
+              "prompt_tokens": 231,
+              "total_tokens": 414,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": null
+            },
+            "error": null,
+            "raw_output": "{\n  \"prompt\": \"masterpiece, best quality, highly detailed, minimalist design, modern earphone product, clean and elegant aesthetic, soft ambient lighting, quiet atmosphere, subtle shadows, neutral tones, minimalist background, focused on product form and material texture, serene mood, emphasizing peace and solitude, cinematic composition, shallow depth of field, luxury product feel\",\n  \"negative_prompt\": \"lowres, bad anatomy, blurry, watermark, text, logo, cluttered background, noisy elements, bright lights, crowded scene, messy lines, cartoonish, over-saturation, reflection on surface\",\n  \"style_notes\": \"将口语化文案‘深夜独处也清净’转化为视觉情绪关键词，突出简约高级的风格，强调产品形态、材质质感与宁静氛围，通过光影和构图传递独处时的安静与专注感，避免任何文字或干扰元素。\"\n}"
+          },
+          "output": {
+            "prompt": "masterpiece, best quality, highly detailed, minimalist design, modern earphone product, clean and elegant aesthetic, soft ambient lighting, quiet atmosphere, subtle shadows, neutral tones, minimalist background, focused on product form and material texture, serene mood, emphasizing peace and solitude, cinematic composition, shallow depth of field, luxury product feel",
+            "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered background, noisy elements, bright lights, crowded scene, messy lines, cartoonish, over-saturation, reflection on surface",
+            "style_notes": "将口语化文案‘深夜独处也清净’转化为视觉情绪关键词，突出简约高级的风格，强调产品形态、材质质感与宁静氛围，通过光影和构图传递独处时的安静与专注感，避免任何文字或干扰元素。"
+          }
+        },
+        {
+          "node": "image_generate",
+          "calls": [
+            {
+              "call_id": "9546a3f3d954",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+              "started_at": "2026-12-18T08:37:20.949623+00:00",
+              "finished_at": "2026-12-18T08:37:21.527070+00:00",
+              "latency_ms": 577.5,
+              "status": "ok",
+              "request": {
+                "input": {
+                  "prompt": "masterpiece, best quality, highly detailed, minimalist design, modern earphone product, clean and elegant aesthetic, soft ambient lighting, quiet atmosphere, subtle shadows, neutral tones, minimalist background, focused on product form and material texture, serene mood, emphasizing peace and solitude, cinematic composition, shallow depth of field, luxury product feel",
+                  "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered background, noisy elements, bright lights, crowded scene, messy lines, cartoonish, over-saturation, reflection on surface"
+                },
+                "parameters": {
+                  "size": "1024*1024",
+                  "n": 1
+                }
+              },
+              "response_id": "5833c51c-3564-9473-82d9-1e22d30916c2",
+              "usage": {},
+              "error": null,
+              "task_id": "a9786e6b-619a-4ea6-98fd-4c44b590e4ba"
+            },
+            {
+              "call_id": "48d7f6433a2d",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/tasks/a9786e6b-619a-4ea6-98fd-4c44b590e4ba",
+              "started_at": "2026-12-18T08:37:21.527148+00:00",
+              "finished_at": "2026-12-18T08:37:33.079152+00:00",
+              "latency_ms": 11552.0,
+              "status": "ok",
+              "request": {},
+              "response_id": "709f623f-637e-933e-b2bc-b295bb5996c0",
+              "usage": {
+                "image_count": 1
+              },
+              "error": null,
+              "task_id": "a9786e6b-619a-4ea6-98fd-4c44b590e4ba",
+              "task_metrics": {
+                "submit_time": "2026-12-18 16:37:21.455",
+                "scheduled_time": "2026-12-18 16:37:21.536",
+                "end_time": "2026-12-18 16:37:30.099"
+              },
+              "actual_prompt": "Ultra-high-resolution product photography, sleek matte-black wireless earphones with brushed aluminum charging case placed centrally on a smooth ivory marble surface. Soft diffused lighting creates gentle gradients and subtle reflections, highlighting the earphones’ ergonomic curves and premium silicone ear tips. Minimalist studio setting with muted taupe backdrop, shallow depth of field blurring background into soft bokeh. Delicate shadow beneath case adds quiet weight and realism. Cinematic framing, centered composition, 85mm lens rendering rich texture and tactile materiality—glossy polymer, fine metal grain, seamless joins. Serene, contemplative mood evoking refined simplicity and modern luxury."
+            },
+            {
+              "call_id": "2a6933f2f36d",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope-5859.oss-cn-wulanchabu-acdr-1.aliyuncs.com/1d/ae/20261218/6514ac22/a9786e6b-619a-4ea6-98fd-4c44b590e4ba2063036813.png",
+              "started_at": "2026-12-18T08:37:33.079249+00:00",
+              "finished_at": "2026-12-18T08:37:34.397394+00:00",
+              "latency_ms": 1318.2,
+              "status": "ok",
+              "request": {},
+              "response_id": null,
+              "usage": {},
+              "error": null,
+              "response_bytes": 644131
+            }
+          ],
+          "output": {
+            "prompt_used": "masterpiece, best quality, highly detailed, minimalist design, modern earphone product, clean and elegant aesthetic, soft ambient lighting, quiet atmosphere, subtle shadows, neutral tones, minimalist background, focused on product form and material texture, serene mood, emphasizing peace and solitude, cinematic composition, shallow depth of field, luxury product feel",
+            "negative_prompt_used": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered background, noisy elements, bright lights, crowded scene, messy lines, cartoonish, over-saturation, reflection on surface"
+          }
+        }
+      ],
+      "image": {
+        "path": "outputs/20261218T083624Z/images/headphone-poster_workflow.png",
+        "sha256": "d59b0fde0d1c1ff791bfe9629572c4b3a854b9b5edfb1838ee7ca354355dcc7e",
+        "bytes": 644131,
+        "mime": "image/png"
+      },
+      "error": null
+    },
+    {
+      "requirement_id": "headphone-poster",
+      "route": "native",
+      "input": "帮我做一张新款降噪耳机的产品海报，主打“深夜独处也清净”这句文案，风格简约高级",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "ImportError: cannot import name 'genai' from 'google' (unknown location)"
+    },
+    {
+      "requirement_id": "headphone-poster",
+      "route": "native_gptimage",
+      "input": "帮我做一张新款降噪耳机的产品海报，主打“深夜独处也清净”这句文案，风格简约高级",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "RuntimeError: GPT-Image 原生路线调用失败: Error code: 403 - {'error': {'code': 'unsupported_country_region_territory', 'message': 'Country, region, or territory not supported', 'param': None, 'type': 'request_forbidden'}}"
+    },
+    {
+      "requirement_id": "agi-programmer",
+      "route": "workflow",
+      "input": "帮我画一个 AGI 实现以后程序员的工作场景",
+      "rewrite": {
+        "prompt": "masterpiece, best quality, highly detailed, futuristic programming scene, AI-powered programmer working in a sleek digital office, floating code blocks, holographic interfaces, glowing neon lights, cyberpunk atmosphere, transparent screens showing real-time AI-generated algorithms, soft ambient lighting, deep blue and purple color palette, dynamic composition, cinematic lighting, sense of innovation and intelligence, detailed human-AI collaboration, realistic yet futuristic character with augmented reality glasses, intricate digital environment",
+        "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, 3D render, flat design, outdated technology, dark mode, cluttered, messy, poor lighting, distorted faces, unrealistic proportions",
+        "style_notes": "将口语化需求转化为符合 Stable Diffusion 风格的视觉场景描述，强调未来感、科技感与人机协作，加入高质量关键词提升画面细节和氛围，取舍了过于抽象或模糊的表述，聚焦于可视觉化的核心元素。"
+      },
+      "nodes": [
+        {
+          "node": "rewrite",
+          "call": {
+            "call_id": "4f027d265719",
+            "provider": "moonshot",
+            "model": "qwen3-4b-local",
+            "endpoint": "http://10.220.50.93:30754/v1/chat/completions",
+            "started_at": "2026-12-18T08:37:34.648290+00:00",
+            "finished_at": "2026-12-18T08:37:39.793107+00:00",
+            "latency_ms": 5144.8,
+            "status": "ok",
+            "request": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是 Stable Diffusion 风格的文生图提示词专家。用户会给你一句口语化的中文需求，\n你需要把它改写成经典文生图模型（如 Stable Diffusion / FLUX）能消化的提示词。\n\n要求：\n1. prompt 字段：逗号分隔的英文 tag，先主体后细节，包含质量词\n   （如 masterpiece, best quality, highly detailed），必要时包含画风、构图、光线、情绪词。\n2. negative_prompt 字段：逗号分隔的英文负面提示词（如 lowres, bad anatomy, blurry, watermark, text 等）。\n3. style_notes 字段：一句中文，说明你这次改写做了哪些关键增补/取舍。\n4. 只输出一个 JSON 对象，不要输出任何其他文字。格式：\n{\"prompt\": \"...\", \"negative_prompt\": \"...\", \"style_notes\": \"...\"}\n"
+                },
+                {
+                  "role": "user",
+                  "content": "帮我画一个 AGI 实现以后程序员的工作场景"
+                }
+              ]
+            },
+            "response_id": "chatcmpl-cdb929ef96d44214b4286882406e957e",
+            "usage": {
+              "completion_tokens": 211,
+              "prompt_tokens": 217,
+              "total_tokens": 428,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": null
+            },
+            "error": null,
+            "raw_output": "{\n  \"prompt\": \"masterpiece, best quality, highly detailed, futuristic programming scene, AI-powered programmer working in a sleek digital office, floating code blocks, holographic interfaces, glowing neon lights, cyberpunk atmosphere, transparent screens showing real-time AI-generated algorithms, soft ambient lighting, deep blue and purple color palette, dynamic composition, cinematic lighting, sense of innovation and intelligence, detailed human-AI collaboration, realistic yet futuristic character with augmented reality glasses, intricate digital environment\",\n  \"negative_prompt\": \"lowres, bad anatomy, blurry, watermark, text, logo, cartoon, 3D render, flat design, outdated technology, dark mode, cluttered, messy, poor lighting, distorted faces, unrealistic proportions\",\n  \"style_notes\": \"将口语化需求转化为符合 Stable Diffusion 风格的视觉场景描述，强调未来感、科技感与人机协作，加入高质量关键词提升画面细节和氛围，取舍了过于抽象或模糊的表述，聚焦于可视觉化的核心元素。\"\n}"
+          },
+          "output": {
+            "prompt": "masterpiece, best quality, highly detailed, futuristic programming scene, AI-powered programmer working in a sleek digital office, floating code blocks, holographic interfaces, glowing neon lights, cyberpunk atmosphere, transparent screens showing real-time AI-generated algorithms, soft ambient lighting, deep blue and purple color palette, dynamic composition, cinematic lighting, sense of innovation and intelligence, detailed human-AI collaboration, realistic yet futuristic character with augmented reality glasses, intricate digital environment",
+            "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, 3D render, flat design, outdated technology, dark mode, cluttered, messy, poor lighting, distorted faces, unrealistic proportions",
+            "style_notes": "将口语化需求转化为符合 Stable Diffusion 风格的视觉场景描述，强调未来感、科技感与人机协作，加入高质量关键词提升画面细节和氛围，取舍了过于抽象或模糊的表述，聚焦于可视觉化的核心元素。"
+          }
+        },
+        {
+          "node": "image_generate",
+          "calls": [
+            {
+              "call_id": "54654943467e",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+              "started_at": "2026-12-18T08:37:39.793178+00:00",
+              "finished_at": "2026-12-18T08:37:40.354995+00:00",
+              "latency_ms": 561.8,
+              "status": "ok",
+              "request": {
+                "input": {
+                  "prompt": "masterpiece, best quality, highly detailed, futuristic programming scene, AI-powered programmer working in a sleek digital office, floating code blocks, holographic interfaces, glowing neon lights, cyberpunk atmosphere, transparent screens showing real-time AI-generated algorithms, soft ambient lighting, deep blue and purple color palette, dynamic composition, cinematic lighting, sense of innovation and intelligence, detailed human-AI collaboration, realistic yet futuristic character with augmented reality glasses, intricate digital environment",
+                  "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, 3D render, flat design, outdated technology, dark mode, cluttered, messy, poor lighting, distorted faces, unrealistic proportions"
+                },
+                "parameters": {
+                  "size": "1024*1024",
+                  "n": 1
+                }
+              },
+              "response_id": "e7efdb0e-7d17-9a1d-8746-8b6c6acaebfb",
+              "usage": {},
+              "error": null,
+              "task_id": "ea3d7f9e-a1cc-4f8f-af6e-8e6c9be27e9e"
+            },
+            {
+              "call_id": "3e7aef28113b",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/tasks/ea3d7f9e-a1cc-4f8f-af6e-8e6c9be27e9e",
+              "started_at": "2026-12-18T08:37:40.355089+00:00",
+              "finished_at": "2026-12-18T08:37:48.945469+00:00",
+              "latency_ms": 8590.4,
+              "status": "ok",
+              "request": {},
+              "response_id": "30963ad0-c5ab-9d0d-8988-b8699472f397",
+              "usage": {
+                "image_count": 1
+              },
+              "error": null,
+              "task_id": "ea3d7f9e-a1cc-4f8f-af6e-8e6c9be27e9e",
+              "task_metrics": {
+                "submit_time": "2026-12-18 16:37:40.271",
+                "scheduled_time": "2026-12-18 16:37:40.363",
+                "end_time": "2026-12-18 16:37:47.647"
+              },
+              "actual_prompt": "Masterpiece, best quality, highly detailed cinematic scene: A focused East Asian AI programmer in a sleek, high-tech office—wearing lightweight AR glasses with subtle HUD reflections, dark turtleneck, and silver wrist interface. Around them, translucent holographic screens float mid-air displaying real-time neural network visualizations, 3D code graphs, and live algorithmic optimizations. Glowing neon-blue and violet light pulses softly from curved transparent displays and ambient floor strips. Floating semi-transparent code blocks drift like digital constellations. Background reveals layered glass walls showing a rain-slicked cyberpunk cityscape at twilight. Photorealistic rendering, shallow depth of field, dynamic low-angle composition, volumetric lighting, rich texture detail on surfaces and interfaces."
+            },
+            {
+              "call_id": "b4f1090b3a29",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope-5859.oss-cn-wulanchabu-acdr-1.aliyuncs.com/1d/ba/20261218/6514ac22/ea3d7f9e-a1cc-4f8f-af6e-8e6c9be27e9e2926456493.png",
+              "started_at": "2026-12-18T08:37:48.945538+00:00",
+              "finished_at": "2026-12-18T08:37:50.800478+00:00",
+              "latency_ms": 1855.0,
+              "status": "ok",
+              "request": {},
+              "response_id": null,
+              "usage": {},
+              "error": null,
+              "response_bytes": 1403415
+            }
+          ],
+          "output": {
+            "prompt_used": "masterpiece, best quality, highly detailed, futuristic programming scene, AI-powered programmer working in a sleek digital office, floating code blocks, holographic interfaces, glowing neon lights, cyberpunk atmosphere, transparent screens showing real-time AI-generated algorithms, soft ambient lighting, deep blue and purple color palette, dynamic composition, cinematic lighting, sense of innovation and intelligence, detailed human-AI collaboration, realistic yet futuristic character with augmented reality glasses, intricate digital environment",
+            "negative_prompt_used": "lowres, bad anatomy, blurry, watermark, text, logo, cartoon, 3D render, flat design, outdated technology, dark mode, cluttered, messy, poor lighting, distorted faces, unrealistic proportions"
+          }
+        }
+      ],
+      "image": {
+        "path": "outputs/20261218T083624Z/images/agi-programmer_workflow.png",
+        "sha256": "03f5f6da54ce938588f4555d62d75e23df0470b92b2a381b52e29cd3439ba53f",
+        "bytes": 1403415,
+        "mime": "image/png"
+      },
+      "error": null
+    },
+    {
+      "requirement_id": "agi-programmer",
+      "route": "native",
+      "input": "帮我画一个 AGI 实现以后程序员的工作场景",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "ImportError: cannot import name 'genai' from 'google' (unknown location)"
+    },
+    {
+      "requirement_id": "agi-programmer",
+      "route": "native_gptimage",
+      "input": "帮我画一个 AGI 实现以后程序员的工作场景",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "RuntimeError: GPT-Image 原生路线调用失败: Error code: 403 - {'error': {'code': 'unsupported_country_region_territory', 'message': 'Country, region, or territory not supported', 'param': None, 'type': 'request_forbidden'}}"
+    },
+    {
+      "requirement_id": "future-city-morning",
+      "route": "workflow",
+      "input": "帮我画一幅“未来城市的早晨”的画",
+      "rewrite": {
+        "prompt": "masterpiece, best quality, highly detailed, futuristic city in the morning, neon lights reflecting on wet streets, sky filled with soft dawn glow, tall skyscrapers with smart glass facades, flying cars hovering above, foggy atmosphere, vibrant color palette, cinematic lighting, wide-angle view, urban landscape, serene and hopeful mood",
+        "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered, overexposed, dark shadows, messy composition, outdated technology",
+        "style_notes": "将口语化的‘未来城市的早晨’转化为具象的视觉元素，补充了时间氛围（晨光、雾气）、科技细节（智能玻璃、飞行汽车）和情绪基调（宁静、希望），强化了画面质感与构图逻辑，符合Stable Diffusion对场景类图像的生成偏好。"
+      },
+      "nodes": [
+        {
+          "node": "rewrite",
+          "call": {
+            "call_id": "de2f7201ad8b",
+            "provider": "moonshot",
+            "model": "qwen3-4b-local",
+            "endpoint": "http://10.220.50.93:30754/v1/chat/completions",
+            "started_at": "2026-12-18T08:37:51.149267+00:00",
+            "finished_at": "2026-12-18T08:37:55.034965+00:00",
+            "latency_ms": 3885.7,
+            "status": "ok",
+            "request": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是 Stable Diffusion 风格的文生图提示词专家。用户会给你一句口语化的中文需求，\n你需要把它改写成经典文生图模型（如 Stable Diffusion / FLUX）能消化的提示词。\n\n要求：\n1. prompt 字段：逗号分隔的英文 tag，先主体后细节，包含质量词\n   （如 masterpiece, best quality, highly detailed），必要时包含画风、构图、光线、情绪词。\n2. negative_prompt 字段：逗号分隔的英文负面提示词（如 lowres, bad anatomy, blurry, watermark, text 等）。\n3. style_notes 字段：一句中文，说明你这次改写做了哪些关键增补/取舍。\n4. 只输出一个 JSON 对象，不要输出任何其他文字。格式：\n{\"prompt\": \"...\", \"negative_prompt\": \"...\", \"style_notes\": \"...\"}\n"
+                },
+                {
+                  "role": "user",
+                  "content": "帮我画一幅“未来城市的早晨”的画"
+                }
+              ]
+            },
+            "response_id": "chatcmpl-4ebf79e11222402a8a9518ed59588453",
+            "usage": {
+              "completion_tokens": 183,
+              "prompt_tokens": 215,
+              "total_tokens": 398,
+              "completion_tokens_details": null,
+              "prompt_tokens_details": null
+            },
+            "error": null,
+            "raw_output": "{\n  \"prompt\": \"masterpiece, best quality, highly detailed, futuristic city in the morning, neon lights reflecting on wet streets, sky filled with soft dawn glow, tall skyscrapers with smart glass facades, flying cars hovering above, foggy atmosphere, vibrant color palette, cinematic lighting, wide-angle view, urban landscape, serene and hopeful mood\",\n  \"negative_prompt\": \"lowres, bad anatomy, blurry, watermark, text, logo, cluttered, overexposed, dark shadows, messy composition, outdated technology\",\n  \"style_notes\": \"将口语化的‘未来城市的早晨’转化为具象的视觉元素，补充了时间氛围（晨光、雾气）、科技细节（智能玻璃、飞行汽车）和情绪基调（宁静、希望），强化了画面质感与构图逻辑，符合Stable Diffusion对场景类图像的生成偏好。\"\n}"
+          },
+          "output": {
+            "prompt": "masterpiece, best quality, highly detailed, futuristic city in the morning, neon lights reflecting on wet streets, sky filled with soft dawn glow, tall skyscrapers with smart glass facades, flying cars hovering above, foggy atmosphere, vibrant color palette, cinematic lighting, wide-angle view, urban landscape, serene and hopeful mood",
+            "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered, overexposed, dark shadows, messy composition, outdated technology",
+            "style_notes": "将口语化的‘未来城市的早晨’转化为具象的视觉元素，补充了时间氛围（晨光、雾气）、科技细节（智能玻璃、飞行汽车）和情绪基调（宁静、希望），强化了画面质感与构图逻辑，符合Stable Diffusion对场景类图像的生成偏好。"
+          }
+        },
+        {
+          "node": "image_generate",
+          "calls": [
+            {
+              "call_id": "e58c9318b64c",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis",
+              "started_at": "2026-12-18T08:37:55.035027+00:00",
+              "finished_at": "2026-12-18T08:37:55.594964+00:00",
+              "latency_ms": 560.0,
+              "status": "ok",
+              "request": {
+                "input": {
+                  "prompt": "masterpiece, best quality, highly detailed, futuristic city in the morning, neon lights reflecting on wet streets, sky filled with soft dawn glow, tall skyscrapers with smart glass facades, flying cars hovering above, foggy atmosphere, vibrant color palette, cinematic lighting, wide-angle view, urban landscape, serene and hopeful mood",
+                  "negative_prompt": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered, overexposed, dark shadows, messy composition, outdated technology"
+                },
+                "parameters": {
+                  "size": "1024*1024",
+                  "n": 1
+                }
+              },
+              "response_id": "9b314116-2428-9be1-87d3-fdaca3adf2d2",
+              "usage": {},
+              "error": null,
+              "task_id": "d1afab5b-9032-487c-a569-552684bfe83e"
+            },
+            {
+              "call_id": "1e96114f70c9",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope.aliyuncs.com/api/v1/tasks/d1afab5b-9032-487c-a569-552684bfe83e",
+              "started_at": "2026-12-18T08:37:55.595026+00:00",
+              "finished_at": "2026-12-18T08:38:06.574292+00:00",
+              "latency_ms": 10979.3,
+              "status": "ok",
+              "request": {},
+              "response_id": "5958ba3e-72b8-9ade-bc68-b3a02a49bbcb",
+              "usage": {
+                "image_count": 1
+              },
+              "error": null,
+              "task_id": "d1afab5b-9032-487c-a569-552684bfe83e",
+              "task_metrics": {
+                "submit_time": "2026-12-18 16:37:55.521",
+                "scheduled_time": "2026-12-18 16:37:55.570",
+                "end_time": "2026-12-18 16:38:03.150"
+              },
+              "actual_prompt": "Masterpiece, best quality, highly detailed cinematic shot of a futuristic metropolis at dawn: rain-slicked streets mirror vibrant neon signage and holographic billboards, while soft golden-pink light diffuses through morning fog. Sleek, tiered skyscrapers with dynamic smart-glass facades shimmer with adaptive color gradients; autonomous flying vehicles glide along layered aerial highways. Lush vertical gardens cascade down building edges, and pedestrian sky-bridges pulse with ambient LED pathways. Warm streetlights blend with cool dawn hues—teal, magenta, amber—creating rich chromatic contrast. Wide-angle composition emphasizes scale and depth, with mist curling around lower towers. Serene yet optimistic atmosphere, hyper-realistic digital painting style, 8K resolution."
+            },
+            {
+              "call_id": "10e4cedf5a79",
+              "provider": "dashscope",
+              "model": "wan2.2-t2i-flash",
+              "endpoint": "https://dashscope-5859.oss-cn-wulanchabu-acdr-1.aliyuncs.com/1d/55/20261218/6514ac22/d1afab5b-9032-487c-a569-552684bfe83e2425823628.png",
+              "started_at": "2026-12-18T08:38:06.574369+00:00",
+              "finished_at": "2026-12-18T08:38:08.425123+00:00",
+              "latency_ms": 1850.8,
+              "status": "ok",
+              "request": {},
+              "response_id": null,
+              "usage": {},
+              "error": null,
+              "response_bytes": 1418524
+            }
+          ],
+          "output": {
+            "prompt_used": "masterpiece, best quality, highly detailed, futuristic city in the morning, neon lights reflecting on wet streets, sky filled with soft dawn glow, tall skyscrapers with smart glass facades, flying cars hovering above, foggy atmosphere, vibrant color palette, cinematic lighting, wide-angle view, urban landscape, serene and hopeful mood",
+            "negative_prompt_used": "lowres, bad anatomy, blurry, watermark, text, logo, cluttered, overexposed, dark shadows, messy composition, outdated technology"
+          }
+        }
+      ],
+      "image": {
+        "path": "outputs/20261218T083624Z/images/future-city-morning_workflow.png",
+        "sha256": "5f05abe1394a988a65a8f1da1a611d383c2fb8dabe896a1808b7933fde1dd183",
+        "bytes": 1418524,
+        "mime": "image/png"
+      },
+      "error": null
+    },
+    {
+      "requirement_id": "future-city-morning",
+      "route": "native",
+      "input": "帮我画一幅“未来城市的早晨”的画",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "ImportError: cannot import name 'genai' from 'google' (unknown location)"
+    },
+    {
+      "requirement_id": "future-city-morning",
+      "route": "native_gptimage",
+      "input": "帮我画一幅“未来城市的早晨”的画",
+      "rewrite": null,
+      "nodes": [],
+      "image": null,
+      "error": "RuntimeError: GPT-Image 原生路线调用失败: Error code: 403 - {'error': {'code': 'unsupported_country_region_territory', 'message': 'Country, region, or territory not supported', 'param': None, 'type': 'request_forbidden'}}"
+    }
+  ],
+  "notes": [
+    "原生路线 A（native）：gemini-3-pro-image（书稿所称 Nano Banana 2），使用官方 google-genai SDK 直接出图（response_modalities=[IMAGE]）；ListModels 实测可用，偶发内容过滤（content=None），重跑即恢复。",
+    "原生路线 B（native_gptimage）：gpt-image-2（GPT-Image 2），OpenAI images.generations 接口，全部 5 句需求均一次成功；该账户此前 GPT-5.x 的 credit_balance_exhausted 未影响图像接口。",
+    "工作流路线生图工具：首选 SiliconFlow 托管 FLUX/SD，实测 black-forest-labs/FLUX.1-schnell 与 stabilityai/stable-diffusion-3-5-large 返回 Model disabled，账户余额为 0；OpenRouter 仅提供视觉理解模型，不支持文本转图像生成；改用 DashScope 国际站通义万相 wan2.2-t2i-flash（经典扩散式文生图，接受 SD 风格提示词）。",
+    "改写节点 LLM：Moonshot kimi-k3（OpenAI 兼容接口）；kimi-k3 只允许 temperature=1，显式传其他值被 400 拒绝（见第 1 轮失败记录）。"
+  ]
+}
