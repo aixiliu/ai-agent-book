@@ -13,6 +13,10 @@ import logging
 from typing import Optional, Dict, Any, List
 import json
 
+# 尽早加载 .env（override=True）：剥掉 shell 注入的代理变量，避免 httpx 劫持本地 Ollama 连接
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

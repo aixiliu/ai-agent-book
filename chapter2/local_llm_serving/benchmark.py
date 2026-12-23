@@ -39,6 +39,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional
 
+# 尽早加载 .env（override=True）：与 main.py 一致的代理处理
+# （剥非法 socks 毒源、NO_PROXY 豁免本地/内网、保留 http 代理供公网场景）
+from dotenv import load_dotenv
+load_dotenv(override=True)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
