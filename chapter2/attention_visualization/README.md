@@ -153,18 +153,18 @@ python attention_cli.py --compare-layers 0 13 -1 --output layer_compare.png
 
 完整参数见 `python attention_cli.py --help`。主要参数：
 
-| 参数 | 含义 | 默认 |
-| --- | --- | --- |
-| `-p, --prompt` | 待可视化文本 | `北京 的 天气 怎么样` |
-| `-o, --output` | 输出 PNG 路径 | `attention_heatmap.png` |
-| `-m, --model` | HF 模型名或本地路径 | `Qwen/Qwen3-0.6B` |
-| `--device` | `cuda` / `mps` / `cpu` | 自动检测 |
-| `-l, --layer` | 层索引（`-1` = 最后一层） | `-1` |
-| `--head` | 头索引（`-1` = 对头平均） | `-1` |
-| `--compare-layers` | 并排绘制多层 | 关 |
-| `--max-new-tokens` | 捕获注意力前先生成 N 个 token | `0` |
-| `--no-chat-template` | 直接喂原始提示词（不加 `<|im_start|>`） | 关 |
-| `--cmap` | Matplotlib 色图 | `viridis` |
+| 参数                   | 含义                          | 默认                      |
+| ---------------------- | ----------------------------- | ------------------------- |
+| `-p, --prompt`       | 待可视化文本                  | `北京 的 天气 怎么样`   |
+| `-o, --output`       | 输出 PNG 路径                 | `attention_heatmap.png` |
+| `-m, --model`        | HF 模型名或本地路径           | `Qwen/Qwen3-0.6B`       |
+| `--device`           | `cuda` / `mps` / `cpu`  | 自动检测                  |
+| `-l, --layer`        | 层索引（`-1` = 最后一层）   | `-1`                    |
+| `--head`             | 头索引（`-1` = 对头平均）   | `-1`                    |
+| `--compare-layers`   | 并排绘制多层                  | 关                        |
+| `--max-new-tokens`   | 捕获注意力前先生成 N 个 token | `0`                     |
+| `--no-chat-template` | 直接喂原始提示词（不加 `<     | im_start                  |
+| `--cmap`             | Matplotlib 色图               | `viridis`               |
 
 **怎样认轴。** 行对应读取信息的位置（Query），列对应被读取的位置（Key）。沿着同一行从左向右看，就能比较这个位置在各个已有位置上分配了多少注意力。主对角线右上方代表未来位置，因果模型会屏蔽这一区域。
 
@@ -242,7 +242,7 @@ PYTHON
 
 ### 项目说明
 
-> Companion material for *AI Agents in Depth*, Chapter 2 — **Experiment 2-2 ★: Attention mechanism visualization**.  
+> Companion material for *AI Agents in Depth*, Chapter 2 — **Experiment 2-2 ★: Attention mechanism visualization**.
 > 配套《深入理解 AI Agent》第 2 章 **实验 2-2 ★：注意力机制可视化**。
 
 ← [Chapter 2 index / 返回第 2 章目录](../README.md)
@@ -310,7 +310,7 @@ result = agent.generate_with_attention(
 
 ## Notes / 说明
 
-- Commands, paths, model names, and defaults are identical in both language sections.  
+- Commands, paths, model names, and defaults are identical in both language sections.
 - 命令、路径、模型名与默认值在中英文两节中保持一致。
 
 ## English
@@ -354,18 +354,18 @@ python attention_cli.py --compare-layers 0 13 -1 --output layer_compare.png
 
 Run `python attention_cli.py --help` for the full flag list. Key flags:
 
-| Flag | Meaning | Default |
-| --- | --- | --- |
-| `-p, --prompt` | Text to visualize | `北京 的 天气 怎么样` |
-| `-o, --output` | Output PNG path | `attention_heatmap.png` |
-| `-m, --model` | HF model name or local path | `Qwen/Qwen3-0.6B` |
-| `--device` | `cuda` / `mps` / `cpu` | auto-detect |
-| `-l, --layer` | Layer index (`-1` = last) | `-1` |
-| `--head` | Head index (`-1` = average over heads) | `-1` |
-| `--compare-layers` | Render several layers side by side | off |
-| `--max-new-tokens` | Generate N tokens before capturing attention | `0` |
-| `--no-chat-template` | Feed the raw prompt (no `<|im_start|>` markers) | off |
-| `--cmap` | Matplotlib colormap | `viridis` |
+| Flag                   | Meaning                                      | Default                   |
+| ---------------------- | -------------------------------------------- | ------------------------- |
+| `-p, --prompt`       | Text to visualize                            | `北京 的 天气 怎么样`   |
+| `-o, --output`       | Output PNG path                              | `attention_heatmap.png` |
+| `-m, --model`        | HF model name or local path                  | `Qwen/Qwen3-0.6B`       |
+| `--device`           | `cuda` / `mps` / `cpu`                 | auto-detect               |
+| `-l, --layer`        | Layer index (`-1` = last)                  | `-1`                    |
+| `--head`             | Head index (`-1` = average over heads)     | `-1`                    |
+| `--compare-layers`   | Render several layers side by side           | off                       |
+| `--max-new-tokens`   | Generate N tokens before capturing attention | `0`                     |
+| `--no-chat-template` | Feed the raw prompt (no `<                   | im_start                  |
+| `--cmap`             | Matplotlib colormap                          | `viridis`               |
 
 **What the heatmap shows.** Rows are Query positions; columns are Key positions. The tool prints the **attention-sink share**—the fraction of each row’s attention on the first token. On `Qwen3-0.6B` the last-layer sink often absorbs ~75–85% of every row (Chapter 2 “Attention Sink”), while layer 0 is closer to a local diagonal. The masked upper triangle shows the causal triangle: each token attends only to itself and prior tokens.
 

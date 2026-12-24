@@ -12,5 +12,40 @@
     "timestamp": "2025-09-14 21:14:44",
     "category": "ReAct",
     "query": "Calculate the exact compound interest on $5,000 invested at 6% annual interest rate for 30 years, compounded monthly."
+  },
+  {
+    "filename": "trajectory_20261224_105618.json",
+    "id": "20261224_105618",
+    "timestamp": "2026-12-24 10:56:18",
+    "category": "Knowledge",
+    "query": "What is the capital of France?"
+  },
+  {
+    "filename": "trajectory_20261224_105640.json",
+    "id": "20261224_105640",
+    "timestamp": "2026-12-24 10:56:40",
+    "category": "Math",
+    "query": "Calculate 25 * 4 + 10"
+  },
+  {
+    "filename": "trajectory_20261224_105701.json",
+    "id": "20261224_105701",
+    "timestamp": "2026-12-24 10:57:02",
+    "category": "Creative",
+    "query": "Write a haiku about spring"
+  },
+  {
+    "filename": "trajectory_20261224_105723.json",
+    "id": "20261224_105723",
+    "timestamp": "2026-12-24 10:57:23",
+    "category": "Reasoning",
+    "query": "If all cats are animals, and some animals are pets, can we conclude that all cats are pets?"
+  },
+  {
+    "filename": "trajectory_20261224_105743.json",
+    "id": "20261224_105743",
+    "timestamp": "2026-12-24 10:57:43",
+    "category": "Code",
+    "query": "Write a Python function to calculate factorial"
   }
 ]
