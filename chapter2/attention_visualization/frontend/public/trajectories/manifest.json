@@ -47,5 +47,40 @@
     "timestamp": "2026-12-24 10:57:43",
     "category": "Code",
     "query": "Write a Python function to calculate factorial"
+  },
+  {
+    "filename": "trajectory_20261225_164143.json",
+    "id": "20261225_164143",
+    "timestamp": "2026-12-25 16:41:43",
+    "category": "Knowledge",
+    "query": "What is the capital of France?"
+  },
+  {
+    "filename": "trajectory_20261225_164239.json",
+    "id": "20261225_164239",
+    "timestamp": "2026-12-25 16:42:39",
+    "category": "Math",
+    "query": "Calculate 25 * 4 + 10"
+  },
+  {
+    "filename": "trajectory_20261225_164313.json",
+    "id": "20261225_164313",
+    "timestamp": "2026-12-25 16:43:13",
+    "category": "Creative",
+    "query": "Write a haiku about spring"
+  },
+  {
+    "filename": "trajectory_20261225_164340.json",
+    "id": "20261225_164340",
+    "timestamp": "2026-12-25 16:43:40",
+    "category": "Reasoning",
+    "query": "If all cats are animals, and some animals are pets, can we conclude that all cats are pets?"
+  },
+  {
+    "filename": "trajectory_20261225_164405.json",
+    "id": "20261225_164405",
+    "timestamp": "2026-12-25 16:44:05",
+    "category": "Code",
+    "query": "Write a Python function to calculate factorial"
   }
 ]
